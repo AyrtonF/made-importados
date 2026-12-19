@@ -32,14 +32,48 @@ export function Header({ announcement }: { announcement?: string }) {
       )}
       <div className="border-b border-border/70 bg-marfim/90 backdrop-blur-md">
         <div className="mx-auto grid h-16 max-w-7xl grid-cols-[1fr_auto_1fr] items-center px-4 sm:h-20 sm:px-6 lg:px-8">
-          <div className="flex items-center">
+          <div className="justify-self-start">
+            <Logo />
+          </div>
+          <div className="justify-self-center">
+            <nav className="hidden items-center gap-7 lg:flex xl:gap-10" aria-label="Principal">
+              {NAV.map((n) => {
+                const active = n.href === "/" ? pathname === "/" : pathname.startsWith(n.href.split("?")[0]) && !n.href.includes("?");
+                return (
+                  <Link
+                    key={n.href}
+                    href={n.href}
+                    className={cn(
+                      "eyebrow text-[11px] transition-colors hover:text-rose",
+                      active ? "text-marrom underline decoration-dourado decoration-1 underline-offset-8" : "text-marrom/80",
+                    )}
+                  >
+                    {n.label}
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
+          <div className="-mr-2 flex items-center justify-end">
+            <button
+              onClick={() => setOpen(true)}
+              className="relative inline-flex size-11 items-center justify-center rounded-full hover:bg-rose-nevoa"
+              aria-label={`Abrir sacola, ${count} ${count === 1 ? "item" : "itens"}`}
+            >
+              <ShoppingBag className="size-5" />
+              {count > 0 && (
+                <span className="absolute right-1 top-1 inline-flex min-w-5 items-center justify-center rounded-full bg-marrom px-1 text-[10px] font-semibold text-marfim">
+                  {count}
+                </span>
+              )}
+            </button>
             <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
               <SheetTrigger asChild>
-                <button className="-ml-2 inline-flex size-11 items-center justify-center rounded-full hover:bg-rose-nevoa xl:hidden" aria-label="Abrir menu">
+                <button className="inline-flex size-11 items-center justify-center rounded-full hover:bg-rose-nevoa lg:hidden" aria-label="Abrir menu">
                   <Menu className="size-5" />
                 </button>
               </SheetTrigger>
-              <SheetContent side="left" className="w-[82vw] max-w-sm bg-marfim">
+              <SheetContent side="right" className="w-[82vw] max-w-sm bg-marfim">
                 <SheetHeader>
                   <SheetTitle className="sr-only">Menu</SheetTitle>
                   <Logo className="mt-2" />
@@ -58,38 +92,6 @@ export function Header({ announcement }: { announcement?: string }) {
                 </nav>
               </SheetContent>
             </Sheet>
-            <nav className="hidden items-center gap-8 xl:flex">
-              {NAV.map((n) => {
-                const active = n.href === "/" ? pathname === "/" : pathname.startsWith(n.href.split("?")[0]) && !n.href.includes("?");
-                return (
-                  <Link
-                    key={n.href}
-                    href={n.href}
-                    className={cn(
-                      "eyebrow text-[11px] transition-colors hover:text-rose",
-                      active ? "text-marrom underline decoration-dourado decoration-1 underline-offset-8" : "text-marrom/80",
-                    )}
-                  >
-                    {n.label}
-                  </Link>
-                );
-              })}
-            </nav>
-          </div>
-          <Logo />
-          <div className="flex justify-end">
-            <button
-              onClick={() => setOpen(true)}
-              className="relative -mr-2 inline-flex size-11 items-center justify-center rounded-full hover:bg-rose-nevoa"
-              aria-label={`Abrir sacola, ${count} ${count === 1 ? "item" : "itens"}`}
-            >
-              <ShoppingBag className="size-5" />
-              {count > 0 && (
-                <span className="absolute right-1 top-1 inline-flex min-w-5 items-center justify-center rounded-full bg-marrom px-1 text-[10px] font-semibold text-marfim">
-                  {count}
-                </span>
-              )}
-            </button>
           </div>
         </div>
       </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -21,11 +21,16 @@ export function ProductImage({
   sizes?: string;
 }) {
   const [failed, setFailed] = useState(false);
+  // a imagem pode falhar antes da hidratação, quando o onError ainda não existe
+  const checkLoaded = useCallback((el: HTMLImageElement | null) => {
+    if (el && el.complete && el.naturalWidth === 0) setFailed(true);
+  }, []);
   return (
     <div className={cn("arch relative aspect-[4/5] overflow-hidden bg-rose-nevoa", className)}>
       {src && !failed ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
+          ref={checkLoaded}
           src={src}
           alt={alt}
           sizes={sizes}

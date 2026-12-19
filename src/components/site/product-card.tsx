@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { discountPct, effectivePrice, isPromoActive } from "@/lib/format";
+import { effectivePrice } from "@/lib/format";
 import type { ProductView } from "@/lib/types";
 import { AddToCartButton } from "./add-to-cart";
 import { Price } from "./price";
@@ -19,7 +19,6 @@ export function toCartItem(p: ProductView) {
 }
 
 export function ProductCard({ product, lowStock = 3 }: { product: ProductView; lowStock?: number }) {
-  const promo = isPromoActive(product);
   const soldOut = product.stock <= 0;
   return (
     <article className="group flex h-full flex-col">
@@ -30,23 +29,11 @@ export function ProductCard({ product, lowStock = 3 }: { product: ProductView; l
           className="ring-1 ring-transparent transition group-hover:ring-dourado/60 group-focus-visible:ring-dourado"
           sizes="(min-width: 1024px) 25vw, 50vw"
         />
-        <div className="absolute left-3 top-3 flex flex-col gap-1.5 sm:left-4 sm:top-4">
-          {promo && (
-            <span className="rounded-full bg-rose px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-white">
-              −{discountPct(product)}%
-            </span>
-          )}
-          {soldOut && (
-            <span className="rounded-full bg-marrom px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-marfim">
-              Esgotado
-            </span>
-          )}
-          {!soldOut && product.stock <= lowStock && (
-            <span className="rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-marrom">
-              Últimas unidades
-            </span>
-          )}
-        </div>
+        {soldOut && (
+          <span className="absolute left-3 top-3 rounded-full bg-marrom px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-marfim sm:left-4 sm:top-4">
+            Esgotado
+          </span>
+        )}
       </Link>
       <div className="flex flex-1 flex-col pt-4 text-center">
         {product.brand && <p className="eyebrow text-[10px] text-dourado-escuro">{product.brand.name}</p>}
@@ -56,7 +43,10 @@ export function ProductCard({ product, lowStock = 3 }: { product: ProductView; l
             {product.volume_ml ? <span className="text-muted-foreground"> · {product.volume_ml}ml</span> : null}
           </Link>
         </h3>
-        <Price product={product} className="mt-2 justify-center" />
+        <Price product={product} className="mt-2" />
+        <p className="mt-1 h-4 text-[11px] font-medium text-[#9b4f4e]">
+          {!soldOut && product.stock <= lowStock ? `Últimas ${product.stock} ${product.stock === 1 ? "unidade" : "unidades"}` : ""}
+        </p>
         <div className="mt-auto pt-4">
           <AddToCartButton item={toCartItem(product)} size="sm" className="w-full" label="Adicionar" />
         </div>
