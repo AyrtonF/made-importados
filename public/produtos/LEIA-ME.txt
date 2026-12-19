@@ -1,0 +1,2 @@
+Fotos de teste (uma por produto, nome = slug do produto .jpg).
+Usadas só no modo demonstração; no site real as fotos vêm do painel (Supabase Storage).

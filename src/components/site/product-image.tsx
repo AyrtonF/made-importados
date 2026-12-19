@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -17,9 +20,10 @@ export function ProductImage({
   priority?: boolean;
   sizes?: string;
 }) {
+  const [failed, setFailed] = useState(false);
   return (
     <div className={cn("arch relative aspect-[4/5] overflow-hidden bg-rose-nevoa", className)}>
-      {src ? (
+      {src && !failed ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={src}
@@ -27,7 +31,8 @@ export function ProductImage({
           sizes={sizes}
           loading={priority ? "eager" : "lazy"}
           decoding="async"
-          className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+          onError={() => setFailed(true)}
+          className="absolute inset-0 h-full w-full object-contain p-[9%] mix-blend-multiply transition-transform duration-700 group-hover:scale-[1.04]"
         />
       ) : (
         <BottlePlaceholder />
