@@ -35,7 +35,7 @@ export function Header({ announcement }: { announcement?: string }) {
           <div className="flex items-center">
             <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
               <SheetTrigger asChild>
-                <button className="-ml-2 inline-flex size-11 items-center justify-center rounded-full hover:bg-rose-nevoa lg:hidden" aria-label="Abrir menu">
+                <button className="-ml-2 inline-flex size-11 items-center justify-center rounded-full hover:bg-rose-nevoa xl:hidden" aria-label="Abrir menu">
                   <Menu className="size-5" />
                 </button>
               </SheetTrigger>
@@ -58,7 +58,7 @@ export function Header({ announcement }: { announcement?: string }) {
                 </nav>
               </SheetContent>
             </Sheet>
-            <nav className="hidden items-center gap-8 lg:flex">
+            <nav className="hidden items-center gap-8 xl:flex">
               {NAV.map((n) => {
                 const active = n.href === "/" ? pathname === "/" : pathname.startsWith(n.href.split("?")[0]) && !n.href.includes("?");
                 return (
