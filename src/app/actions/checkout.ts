@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getCatalog, getSettings } from "@/lib/data";
 import { effectivePrice } from "@/lib/format";
@@ -43,6 +44,8 @@ export async function checkout(input: CheckoutInput): Promise<CheckoutResult> {
       p_notes: data.notes,
       p_items: data.items,
     });
+    // A reserva (ou a falta de estoque) aparece na vitrine na hora
+    revalidatePath("/", "layout");
     if (error) {
       // mensagens levantadas pela função (estoque, produto indisponível) são seguras para mostrar
       return { ok: false, error: error.message || "Não foi possível registrar o pedido" };
@@ -57,6 +60,7 @@ export async function checkout(input: CheckoutInput): Promise<CheckoutResult> {
     for (const it of data.items) {
       const p = products.find((x) => x.id === it.product_id);
       if (!p) return { ok: false, error: "Produto indisponível" };
+      if (it.quantity > settings.max_qty_per_item) return { ok: false, error: `Máximo de ${settings.max_qty_per_item} unidades por produto` };
       if (p.stock < it.quantity) return { ok: false, error: `Estoque insuficiente para ${p.name}` };
       const unit = effectivePrice(p);
       lines.push({ product_id: p.id, name: p.name, volume_ml: p.volume_ml, quantity: it.quantity, unit_price: unit, promo: unit < p.price });

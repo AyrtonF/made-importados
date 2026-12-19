@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { PageHeader, Panel } from "@/components/admin/page-header";
 import { effectivePrice, formatBRL, isPromoActive } from "@/lib/format";
-import type { Product } from "@/lib/types";
+import type { Availability, Product } from "@/lib/types";
 import { errorMessage, publish, sb, useLoad } from "@/lib/admin/client";
 
 export default function ProdutosPage() {
@@ -18,6 +18,11 @@ export default function ProdutosPage() {
     const { data, error } = await sb().from("products").select("*").order("sort_order").order("created_at", { ascending: false });
     if (error) throw error;
     return data as Product[];
+  });
+  const { data: reserved } = useLoad(async () => {
+    const { data, error } = await sb().rpc("product_availability");
+    if (error) throw error;
+    return Object.fromEntries((data as Availability[]).map((x) => [x.product_id, x.reserved]));
   });
   const [q, setQ] = useState("");
 
@@ -86,6 +91,11 @@ export default function ProdutosPage() {
                   <span className={p.stock === 0 ? "text-destructive" : "text-muted-foreground"}>
                     {p.stock === 0 ? "Esgotado" : `${p.stock} em estoque`}
                   </span>
+                  {(reserved?.[p.id] ?? 0) > 0 && (
+                    <span className="text-dourado-escuro">
+                      {reserved![p.id]} {reserved![p.id] === 1 ? "reservado" : "reservados"}
+                    </span>
+                  )}
                 </div>
               </div>
               <label className="hidden items-center gap-2 text-xs text-muted-foreground sm:flex">

@@ -16,7 +16,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <main>{children}</main>
       <Footer settings={settings} />
       <CartSheet />
-      <CartSync fresh={fresh} />
+      <CartSync fresh={fresh} maxQty={settings.max_qty_per_item ?? 3} />
     </>
   );
 }

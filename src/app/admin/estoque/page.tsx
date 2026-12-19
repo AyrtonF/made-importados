@@ -7,20 +7,23 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PageHeader, Panel } from "@/components/admin/page-header";
-import type { Product, Settings } from "@/lib/types";
+import type { Availability, Product, Settings } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { errorMessage, publish, sb, useLoad } from "@/lib/admin/client";
 
 type Filter = "todos" | "baixo" | "esgotados";
 
 export default function EstoquePage() {
-  const { data, setData, loading } = useLoad(async () => {
-    const [p, s] = await Promise.all([
+  const { data, setData, loading, error } = useLoad(async () => {
+    const [p, s, a] = await Promise.all([
       sb().from("products").select("id,name,volume_ml,stock,images,active").order("stock").order("name"),
       sb().from("settings").select("low_stock_threshold").eq("id", 1).single(),
+      sb().rpc("product_availability"),
     ]);
     if (p.error) throw p.error;
-    return { products: p.data as Product[], low: (s.data as Pick<Settings, "low_stock_threshold"> | null)?.low_stock_threshold ?? 3 };
+    if (a.error) throw a.error;
+    const reserved = Object.fromEntries((a.data as Availability[]).map((x) => [x.product_id, x.reserved]));
+    return { reserved, products: p.data as Product[], low: (s.data as Pick<Settings, "low_stock_threshold"> | null)?.low_stock_threshold ?? 3 };
   });
   const [filter, setFilter] = useState<Filter>("todos");
   const [dirty, setDirty] = useState<Record<string, number>>({});
@@ -65,7 +68,7 @@ export default function EstoquePage() {
 
   return (
     <>
-      <PageHeader title="Estoque" description="Ajuste as quantidades e salve tudo de uma vez." />
+      <PageHeader title="Estoque" description="Informe o que você tem em mãos, contando os reservados. A vitrine mostra o estoque menos as reservas." />
       <div className="mb-4 flex gap-2">
         {(["todos", "baixo", "esgotados"] as Filter[]).map((f) => (
           <button
@@ -77,6 +80,7 @@ export default function EstoquePage() {
           </button>
         ))}
       </div>
+      {error && <p className="mb-4 text-destructive">{error}</p>}
       {loading && !data ? (
         <p className="text-muted-foreground">Carregando...</p>
       ) : (
@@ -88,6 +92,11 @@ export default function EstoquePage() {
                 {p.name} {p.volume_ml ? <span className="text-muted-foreground">· {p.volume_ml}ml</span> : null}
                 {!p.active && <span className="ml-2 text-xs text-muted-foreground">(oculto)</span>}
               </Link>
+              {(data?.reserved[p.id] ?? 0) > 0 && (
+                <span className="shrink-0 text-right text-xs text-dourado-escuro">
+                  {data!.reserved[p.id]} {data!.reserved[p.id] === 1 ? "reservado" : "reservados"}
+                </span>
+              )}
               <div className="flex items-center gap-1">
                 <Button variant="outline" size="icon" className="size-10" aria-label="Diminuir" onClick={() => change(p, value(p) - 1)}><Minus className="size-4" /></Button>
                 <Input

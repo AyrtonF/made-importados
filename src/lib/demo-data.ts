@@ -18,6 +18,8 @@ export const demoSettings: Settings = {
   usd_rounding: "ending90",
   usd_apply_to_promo: false,
   usd_dismissed_rate: null,
+  reservation_hours: 24,
+  max_qty_per_item: 3,
 };
 
 export const demoCategories: Category[] = [

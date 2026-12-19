@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import {
   BadgeDollarSign, Boxes, ExternalLink, Image as ImageIcon, LayoutDashboard, Loader2, LogOut, Menu,
-  Package, Percent, Receipt, Settings, Tags,
+  Package, Percent, Receipt, Settings, Tags, Wallet,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,6 +20,7 @@ import { errorMessage, sb } from "@/lib/admin/client";
 const NAV = [
   { href: "/admin", label: "Início", icon: LayoutDashboard },
   { href: "/admin/pedidos", label: "Pedidos", icon: Receipt },
+  { href: "/admin/caixa", label: "Caixa", icon: Wallet },
   { href: "/admin/produtos", label: "Produtos", icon: Package },
   { href: "/admin/estoque", label: "Estoque", icon: Boxes },
   { href: "/admin/promocoes", label: "Promoções", icon: Percent },

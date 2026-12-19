@@ -9,6 +9,7 @@ import { ProductImage } from "./product-image";
 export function CartLine({ item, onNavigate }: { item: CartItem; onNavigate?: () => void }) {
   const setQuantity = useCart((s) => s.setQuantity);
   const remove = useCart((s) => s.remove);
+  const maxQty = useCart((s) => s.maxQty);
   return (
     <div className="flex gap-4 py-4">
       <Link href={`/perfume/${item.slug}`} onClick={onNavigate} className="w-20 shrink-0 sm:w-24">
@@ -34,7 +35,7 @@ export function CartLine({ item, onNavigate }: { item: CartItem; onNavigate?: ()
             <button
               className="inline-flex size-9 items-center justify-center rounded-full hover:bg-rose-nevoa disabled:opacity-30"
               onClick={() => setQuantity(item.id, item.quantity + 1)}
-              disabled={item.quantity >= item.stock}
+              disabled={item.quantity >= Math.min(item.stock, maxQty)}
               aria-label={`Aumentar quantidade de ${item.name}`}
             >
               <Plus className="size-3.5" />

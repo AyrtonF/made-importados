@@ -2,9 +2,10 @@ import "server-only";
 import { demoBanners, demoBrands, demoCategories, demoProducts, demoSettings } from "./demo-data";
 import { getPublicClient } from "./supabase/public";
 import { isSupabaseConfigured } from "./supabase/config";
-import type { Banner, Brand, Category, Product, ProductView, Settings } from "./types";
+import type { Availability, Banner, Brand, Category, Product, ProductView, Settings } from "./types";
 
-function attach(products: Product[], brands: Brand[], categories: Category[]): ProductView[] {
+function attach(products: Product[], brands: Brand[], categories: Category[], availability: Availability[] = []): ProductView[] {
+  const a = new Map(availability.map((x) => [x.product_id, x]));
   const b = new Map(brands.map((x) => [x.id, x]));
   const c = new Map(categories.map((x) => [x.id, x]));
   return products.map((p) => ({
@@ -14,6 +15,9 @@ function attach(products: Product[], brands: Brand[], categories: Category[]): P
     usd_ref: p.usd_ref == null ? null : Number(p.usd_ref),
     brand: p.brand_id ? (b.get(p.brand_id) ?? null) : null,
     category: p.category_id ? (c.get(p.category_id) ?? null) : null,
+    // Na vitrine, estoque = disponível (já sem o que está reservado em pedidos aguardando)
+    stock: a.get(p.id)?.available ?? p.stock,
+    reserved: a.get(p.id)?.reserved ?? 0,
   }));
 }
 
@@ -39,14 +43,22 @@ export async function getCatalog(): Promise<Catalog> {
     };
   }
   const supabase = getPublicClient();
-  const [products, categories, brands] = await Promise.all([
+  const [products, categories, brands, availability] = await Promise.all([
     supabase.from("products").select("*").eq("active", true).order("sort_order").order("created_at", { ascending: false }),
     supabase.from("categories").select("*").order("sort_order"),
     supabase.from("brands").select("*").order("name"),
+    supabase.rpc("product_availability", undefined, { get: true }),
   ]);
   if (products.error) throw products.error;
+  // Sem a função, mostra o estoque bruto; create_order ainda barra o excesso.
+  if (availability.error) console.error("product_availability:", availability.error.message);
   return {
-    products: attach((products.data ?? []) as Product[], (brands.data ?? []) as Brand[], (categories.data ?? []) as Category[]),
+    products: attach(
+      (products.data ?? []) as Product[],
+      (brands.data ?? []) as Brand[],
+      (categories.data ?? []) as Category[],
+      (availability.data ?? []) as Availability[],
+    ),
     categories: (categories.data ?? []) as Category[],
     brands: (brands.data ?? []) as Brand[],
   };

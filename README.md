@@ -63,6 +63,8 @@ No GitHub: **Settings → Secrets and variables → Actions** e crie `SITE_URL` 
 
 **Segurança:** toda escrita no banco exige estar na tabela `admins` (RLS + funções `security definer` que checam `is_admin()`). Pedidos só entram pela função `create_order`, que ignora o preço enviado pelo navegador.
 
+**Reserva de estoque:** ao finalizar no site, os itens ficam reservados e a vitrine passa a mostrar só o que sobra (estoque − reservado). No painel, em Pedidos, **Venda concluída** baixa o estoque e soma no Caixa; **Não concluída** libera os itens. Sem resposta, a reserva expira sozinha (24 h por padrão). O prazo e o máximo por produto em cada pedido (3 por padrão) ficam em Configurações. Se o banco já existia, rode `supabase/schema.sql` de novo para criar as colunas e funções da reserva.
+
 **Reajuste pelo dólar:** `novo = arred(atual × [1 + repasse × (dólar_hoje / dólar_ref − 1)])`. Cada produto guarda o dólar do dia em que o preço foi definido (`usd_ref`). O repasse e o arredondamento ficam em Configurações. Cada reajuste aplicado pode ser desfeito.
 
 ## Imagens

@@ -22,8 +22,9 @@ export function AddToCartButton({
   const add = useCart((s) => s.add);
   const setOpen = useCart((s) => s.setOpen);
   const inCart = useCart((s) => s.items.find((i) => i.id === item.id)?.quantity ?? 0);
+  const maxQty = useCart((s) => s.maxQty);
   const soldOut = item.stock <= 0;
-  const maxed = !soldOut && inCart >= item.stock;
+  const maxed = !soldOut && inCart >= Math.min(item.stock, maxQty);
 
   return (
     <Button
@@ -40,7 +41,7 @@ export function AddToCartButton({
       }}
     >
       <ShoppingBag className="size-4" aria-hidden />
-      {soldOut ? "Esgotado" : maxed ? "Limite do estoque" : label}
+      {soldOut ? "Esgotado" : maxed ? (inCart >= item.stock ? "Limite do estoque" : "Limite por pedido") : label}
     </Button>
   );
 }

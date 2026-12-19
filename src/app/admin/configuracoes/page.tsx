@@ -33,6 +33,8 @@ function SettingsForm({ initial }: { initial: Settings }) {
   const save = async () => {
     const phone = onlyDigits(s.whatsapp_number);
     if (phone.length < 12) return toast.error("WhatsApp com DDI e DDD, ex.: 5581999999999");
+    if (s.reservation_hours < 1 || s.reservation_hours > 720) return toast.error("A reserva deve durar entre 1 e 720 horas");
+    if (s.max_qty_per_item < 1 || s.max_qty_per_item > 20) return toast.error("O máximo por produto deve ficar entre 1 e 20");
     setSaving(true);
     const { usd_dismissed_rate: _d, ...values } = s;
     void _d;
@@ -69,6 +71,19 @@ function SettingsForm({ initial }: { initial: Settings }) {
         </Field>
         <Field label="Avisar estoque baixo a partir de (unidades)">
           <Input inputMode="numeric" value={s.low_stock_threshold} onChange={(e) => set("low_stock_threshold", Math.trunc(n(e.target.value)))} className="max-w-32" />
+        </Field>
+      </Panel>
+
+      <Panel className="grid gap-5 p-5 sm:grid-cols-2 sm:p-6">
+        <div className="sm:col-span-2">
+          <h2 className="font-medium">Reserva de estoque</h2>
+          <p className="text-sm text-muted-foreground">Ao finalizar no site, os itens ficam reservados até você marcar a venda como concluída ou não.</p>
+        </div>
+        <Field label="Reserva expira após (horas)" hint="Sem resposta nesse prazo, os itens voltam para a vitrine. Vale para novos pedidos">
+          <Input inputMode="numeric" value={s.reservation_hours} onChange={(e) => set("reservation_hours", Math.trunc(n(e.target.value)))} />
+        </Field>
+        <Field label="Máximo por produto em cada pedido" hint="Evita que um só pedido reserve todo o estoque">
+          <Input inputMode="numeric" value={s.max_qty_per_item} onChange={(e) => set("max_qty_per_item", Math.trunc(n(e.target.value)))} />
         </Field>
       </Panel>
 

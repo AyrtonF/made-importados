@@ -48,6 +48,15 @@ export interface Product {
 export interface ProductView extends Product {
   brand: Brand | null;
   category: Category | null;
+  /** Unidades presas em pedidos aguardando; na vitrine, `stock` já vem sem elas. */
+  reserved: number;
+}
+
+/** Linha da função product_availability() do banco. */
+export interface Availability {
+  product_id: string;
+  reserved: number;
+  available: number;
 }
 
 export interface Banner {
@@ -77,6 +86,10 @@ export interface Settings {
   usd_rounding: Rounding;
   usd_apply_to_promo: boolean;
   usd_dismissed_rate: number | null;
+  /** Horas até a reserva de um pedido não concluído expirar. */
+  reservation_hours: number;
+  /** Máximo de unidades do mesmo produto em cada pedido. */
+  max_qty_per_item: number;
 }
 
 export interface OrderLine {
@@ -98,6 +111,8 @@ export interface Order {
   subtotal: number;
   status: OrderStatus;
   created_at: string;
+  expires_at: string | null;
+  confirmed_at: string | null;
 }
 
 export interface UsdRate {

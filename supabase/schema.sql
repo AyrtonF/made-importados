@@ -115,6 +115,10 @@ create table if not exists public.settings (
   usd_dismissed_rate numeric(10,4),
   updated_at timestamptz not null default now()
 );
+-- Reserva de estoque
+alter table public.settings
+  add column if not exists reservation_hours integer not null default 24 check (reservation_hours between 1 and 720),
+  add column if not exists max_qty_per_item integer not null default 3 check (max_qty_per_item between 1 and 20);
 insert into public.settings (id) values (1) on conflict (id) do nothing;
 
 -- ---------- Dólar ----------
@@ -149,6 +153,15 @@ create table if not exists public.orders (
   updated_at timestamptz not null default now()
 );
 create index if not exists orders_status_idx on public.orders (status, created_at desc);
+
+-- Reserva: enquanto status = 'novo' e expires_at > now(), os itens contam como reservados.
+alter table public.orders
+  add column if not exists expires_at timestamptz,
+  add column if not exists confirmed_at timestamptz;
+-- Pedidos criados antes destas colunas
+update public.orders set expires_at = created_at + interval '24 hours' where expires_at is null;
+update public.orders set confirmed_at = updated_at where status = 'confirmado' and confirmed_at is null;
+create index if not exists orders_confirmed_idx on public.orders (confirmed_at) where status = 'confirmado';
 
 drop trigger if exists orders_updated_at on public.orders;
 create trigger orders_updated_at before update on public.orders
@@ -224,7 +237,49 @@ returns numeric language sql stable as $$
     then p.promo_price else p.price end;
 $$;
 
+-- Unidades de um produto presas em pedidos aguardando (reserva ainda válida). Uso interno.
+create or replace function public.reserved_quantity(p_product_id uuid)
+returns integer
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select coalesce(sum((i->>'quantity')::integer), 0)::integer
+    from public.orders o
+    cross join lateral jsonb_array_elements(o.items) i
+   where o.status = 'novo'
+     and o.expires_at > now()
+     and (i->>'product_id')::uuid = p_product_id;
+$$;
+
+revoke all on function public.reserved_quantity(uuid) from public, anon, authenticated;
+
+-- Reservado e disponível por produto. Só expõe totais, nunca dados de clientes.
+create or replace function public.product_availability()
+returns table (product_id uuid, reserved integer, available integer)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  with r as (
+    select (i->>'product_id')::uuid as pid, sum((i->>'quantity')::integer)::integer as qty
+      from public.orders o
+      cross join lateral jsonb_array_elements(o.items) i
+     where o.status = 'novo' and o.expires_at > now()
+     group by 1
+  )
+  select p.id, coalesce(r.qty, 0), greatest(p.stock - coalesce(r.qty, 0), 0)
+    from public.products p
+    left join r on r.pid = p.id
+   where p.active or public.is_admin();
+$$;
+
+grant execute on function public.product_availability() to anon, authenticated;
+
 -- Cria o pedido a partir do id + quantidade; preços sempre lidos do banco.
+-- Os itens ficam reservados até expires_at.
 create or replace function public.create_order(
   p_customer_name text,
   p_delivery_method text,
@@ -244,6 +299,10 @@ declare
   v_lines jsonb := '[]'::jsonb;
   v_subtotal numeric := 0;
   v_order_id bigint;
+  v_hours integer;
+  v_max integer;
+  v_available integer;
+  v_expires timestamptz;
 begin
   if jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) = 0 then
     raise exception 'Sacola vazia';
@@ -252,19 +311,44 @@ begin
     raise exception 'Itens demais no pedido';
   end if;
 
-  for v_item in select * from jsonb_array_elements(p_items) loop
+  if exists (
+    select 1 from jsonb_array_elements(p_items) i
+     where coalesce((i->>'quantity')::integer, 0) not between 1 and 20
+  ) then
+    raise exception 'Quantidade inválida';
+  end if;
+
+  select reservation_hours, max_qty_per_item into v_hours, v_max from public.settings where id = 1;
+  v_hours := coalesce(v_hours, 24);
+  v_max := coalesce(v_max, 3);
+
+  -- Soma linhas repetidas do mesmo produto (senão o limite seria burlável) e
+  -- trava sempre na mesma ordem, para dois pedidos simultâneos não se bloquearem.
+  for v_item in
+    select jsonb_build_object('product_id', x.pid, 'quantity', x.qty)
+      from (select (i->>'product_id')::uuid as pid, sum((i->>'quantity')::integer) as qty
+              from jsonb_array_elements(p_items) i group by 1) x
+     order by x.pid
+  loop
     v_qty := (v_item->>'quantity')::integer;
-    if v_qty is null or v_qty < 1 or v_qty > 20 then
-      raise exception 'Quantidade inválida';
+    if v_qty > v_max then
+      raise exception 'Máximo de % por produto', case when v_max = 1 then '1 unidade' else v_max || ' unidades' end;
     end if;
 
     select * into v_product from public.products
-      where id = (v_item->>'product_id')::uuid and active;
+      where id = (v_item->>'product_id')::uuid and active
+      for update;
     if not found then
       raise exception 'Produto indisponível';
     end if;
-    if v_product.stock < v_qty then
-      raise exception 'Estoque insuficiente para %', v_product.name;
+
+    v_available := greatest(v_product.stock - public.reserved_quantity(v_product.id), 0);
+    if v_available = 0 then
+      raise exception '% acabou de esgotar', v_product.name;
+    elsif v_available < v_qty then
+      raise exception '% de %',
+        case when v_available = 1 then 'Só resta 1 unidade' else 'Só restam ' || v_available || ' unidades' end,
+        v_product.name;
     end if;
 
     v_price := public.effective_price(v_product);
@@ -279,11 +363,12 @@ begin
     );
   end loop;
 
-  insert into public.orders (customer_name, delivery_method, location, notes, items, subtotal)
-  values (trim(p_customer_name), p_delivery_method, nullif(trim(p_location), ''), nullif(trim(p_notes), ''), v_lines, v_subtotal)
+  v_expires := now() + v_hours * interval '1 hour';
+  insert into public.orders (customer_name, delivery_method, location, notes, items, subtotal, expires_at)
+  values (trim(p_customer_name), p_delivery_method, nullif(trim(p_location), ''), nullif(trim(p_notes), ''), v_lines, v_subtotal, v_expires)
   returning id into v_order_id;
 
-  return jsonb_build_object('order_id', v_order_id, 'items', v_lines, 'subtotal', v_subtotal);
+  return jsonb_build_object('order_id', v_order_id, 'items', v_lines, 'subtotal', v_subtotal, 'expires_at', v_expires);
 end;
 $$;
 
@@ -291,6 +376,7 @@ revoke all on function public.create_order(text, text, text, text, jsonb) from p
 grant execute on function public.create_order(text, text, text, text, jsonb) to anon, authenticated;
 
 -- Muda status do pedido e ajusta o estoque (confirmar baixa, cancelar devolve se já baixou).
+-- confirmed_at é a data da venda no caixa; reabrir renova a reserva.
 create or replace function public.set_order_status(p_order_id bigint, p_status text)
 returns void
 language plpgsql
@@ -324,7 +410,13 @@ begin
     end loop;
   end if;
 
-  update public.orders set status = p_status where id = p_order_id;
+  update public.orders
+     set status = p_status,
+         confirmed_at = case when p_status = 'confirmado' then now() end,
+         expires_at = case when p_status = 'novo'
+           then now() + coalesce((select reservation_hours from public.settings where id = 1), 24) * interval '1 hour'
+           else expires_at end
+   where id = p_order_id;
 end;
 $$;
 
