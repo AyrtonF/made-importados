@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "made-importados",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "binding": "ASSETS",
+    "directory": ".open-next/assets"
+  },
+  "services": [
+    { "binding": "WORKER_SELF_REFERENCE", "service": "made-importados" }
+  ],
+  // Crie o namespace com: npx wrangler kv namespace create NEXT_INC_CACHE_KV
+  // e cole o id retornado nos dois campos abaixo (o mesmo namespace serve aos dois).
+  "kv_namespaces": [
+    { "binding": "NEXT_INC_CACHE_KV", "id": "COLE_AQUI_O_ID_DO_KV" },
+    { "binding": "NEXT_TAG_CACHE_KV", "id": "COLE_AQUI_O_ID_DO_KV" }
+  ],
+  "observability": { "enabled": true }
+}
