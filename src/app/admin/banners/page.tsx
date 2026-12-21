@@ -8,9 +8,9 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { ConfirmButton } from "@/components/admin/confirm-button";
-import { ImageUploader } from "@/components/admin/image-uploader";
+import { BannerImageField } from "@/components/admin/banner-image-field";
 import { PageHeader, Panel } from "@/components/admin/page-header";
-import { Field, Toggle } from "@/components/admin/product-form";
+import { Field } from "@/components/admin/product-form";
 import type { Banner } from "@/lib/types";
 import { deleteImage, errorMessage, publish, sb, useLoad } from "@/lib/admin/client";
 
@@ -105,24 +105,31 @@ export default function BannersPage() {
           <DialogHeader><DialogTitle>{draft?.id ? "Editar banner" : "Novo banner"}</DialogTitle></DialogHeader>
           {draft && (
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Imagem desktop (1920 × 800)">
-                <ImageUploader folder="banners" max={1} value={draft.image_desktop ? [draft.image_desktop] : []} onChange={(v) => setDraft({ ...draft, image_desktop: v[0] ?? null })} />
-              </Field>
-              <Field label="Imagem celular (1080 × 1350)">
-                <ImageUploader folder="banners" max={1} value={draft.image_mobile ? [draft.image_mobile] : []} onChange={(v) => setDraft({ ...draft, image_mobile: v[0] ?? null })} />
-              </Field>
+              <div className="sm:col-span-2">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+                  <BannerImageField label="Computador" width={1920} height={800} value={draft.image_desktop} onChange={(v) => setDraft({ ...draft, image_desktop: v })} className="w-full shrink-0 sm:w-96" />
+                  <BannerImageField label="Celular" width={1080} height={1350} value={draft.image_mobile} onChange={(v) => setDraft({ ...draft, image_mobile: v })} className="w-32 shrink-0" />
+                </div>
+                <p className="mt-2 text-xs text-muted-foreground">O título e o botão ficam por cima da imagem (à esquerda no computador, no centro no celular). Medida em laranja: imagem fora do tamanho ideal, que será cortada.</p>
+              </div>
               <Field label="Título" className="sm:col-span-2"><Input value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} /></Field>
               <Field label="Subtítulo" className="sm:col-span-2"><Input value={draft.subtitle} onChange={(e) => setDraft({ ...draft, subtitle: e.target.value })} /></Field>
               <Field label="Texto do botão"><Input value={draft.cta_label ?? ""} onChange={(e) => setDraft({ ...draft, cta_label: e.target.value || null })} /></Field>
               <Field label="Link do botão" hint="Ex.: /perfumes?promo=1"><Input value={draft.cta_href ?? ""} onChange={(e) => setDraft({ ...draft, cta_href: e.target.value || null })} /></Field>
               <Field label="Mostrar a partir de"><Input type="datetime-local" value={draft.starts_at?.slice(0, 16) ?? ""} onChange={(e) => setDraft({ ...draft, starts_at: e.target.value ? new Date(e.target.value).toISOString() : null })} /></Field>
               <Field label="Mostrar até"><Input type="datetime-local" value={draft.ends_at?.slice(0, 16) ?? ""} onChange={(e) => setDraft({ ...draft, ends_at: e.target.value ? new Date(e.target.value).toISOString() : null })} /></Field>
-              <div className="sm:col-span-2"><Toggle label="Ativo" checked={draft.active} onChange={(v) => setDraft({ ...draft, active: v })} /></div>
             </div>
           )}
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setDraft(null)}>Cancelar</Button>
-            <Button disabled={saving} onClick={save}>Salvar</Button>
+          <DialogFooter className="items-center sm:justify-between">
+            {draft && (
+              <label className="flex items-center gap-2 text-sm">
+                <Switch checked={draft.active} onCheckedChange={(v) => setDraft({ ...draft, active: v })} /> Ativo
+              </label>
+            )}
+            <div className="flex gap-2">
+              <Button variant="outline" onClick={() => setDraft(null)}>Cancelar</Button>
+              <Button disabled={saving} onClick={save}>Salvar</Button>
+            </div>
           </DialogFooter>
         </DialogContent>
       </Dialog>
