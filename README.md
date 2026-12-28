@@ -44,6 +44,13 @@ Sem variáveis de ambiente o site abre em **modo demonstração**, com 8 perfume
    ```bash
    npm run deploy
    ```
+   **Publicação automática (Workers Builds):** em Workers → made-importados → Settings → Build, ligue este repositório.
+   - Branch de produção: `main` (desligue os builds das outras branches)
+   - Build: `npx opennextjs-cloudflare build`
+   - Deploy: `npx opennextjs-cloudflare deploy`
+   - Variáveis de build: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SITE_URL`
+
+   O banco não é publicado junto: mudou `supabase/schema.sql`, rode o arquivo no SQL Editor.
 5. Domínio próprio: Workers → made-importados → Settings → Domains & Routes.
 
 ### 3. Rotina diária do dólar (GitHub Actions)
