@@ -1,4 +1,5 @@
-@import "tailwindcss";
+/* Procura classes só em src/: pastas soltas na raiz (vídeo, perfis de navegador) derrubavam o dev server. */
+@import "tailwindcss" source("../");
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));

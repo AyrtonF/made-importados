@@ -2,7 +2,7 @@ import Link from "next/link";
 import { MessageCircle } from "lucide-react";
 import { InstagramIcon } from "@/components/site/icons";
 import type { Settings } from "@/lib/types";
-import { whatsappLink } from "@/lib/whatsapp";
+import { CONTACT_MESSAGE, whatsappLink } from "@/lib/whatsapp";
 import { Logo } from "./logo";
 
 export function Footer({ settings }: { settings: Settings }) {
@@ -28,7 +28,7 @@ export function Footer({ settings }: { settings: Settings }) {
           <p className="eyebrow mb-4 text-dourado">Atendimento</p>
           <ul className="space-y-3 text-sm">
             <li>
-              <a className="inline-flex items-center gap-2 hover:text-dourado" href={whatsappLink(settings.whatsapp_number)} target="_blank" rel="noopener">
+              <a className="inline-flex items-center gap-2 hover:text-dourado" href={whatsappLink(settings.whatsapp_number, CONTACT_MESSAGE)} target="_blank" rel="noopener">
                 <MessageCircle className="size-4" /> WhatsApp
               </a>
             </li>

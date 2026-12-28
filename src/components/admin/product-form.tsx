@@ -26,8 +26,8 @@ const EMPTY: Form = {
   active: true, sort_order: 0, usd_ref: null, usd_pass_through: null,
 };
 
-const toLocalInput = (iso: string | null) => (iso ? new Date(new Date(iso).getTime() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16) : "");
-const fromLocalInput = (v: string) => (v ? new Date(v).toISOString() : null);
+export const toLocalInput = (iso: string | null) => (iso ? new Date(new Date(iso).getTime() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16) : "");
+export const fromLocalInput = (v: string) => (v ? new Date(v).toISOString() : null);
 const num = (v: string) => (v === "" ? null : Number(v.replace(",", ".")));
 
 export function ProductForm({ product }: { product?: Product }) {

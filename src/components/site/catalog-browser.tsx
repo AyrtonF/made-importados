@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter, useSearchParams, usePathname } from "next/navigation";
+import { useSearchParams, usePathname } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -27,7 +27,6 @@ export function CatalogBrowser({
   brands: Brand[];
   lowStock: number;
 }) {
-  const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -40,11 +39,14 @@ export function CatalogBrowser({
   const promo = params.get("promo") === "1";
   const sort = (params.get("ordem") as Sort) || "relevancia";
 
+  // Só troca a URL: o filtro roda no navegador, sem esperar o servidor.
+  const show = (next: URLSearchParams) => window.history.replaceState(null, "", `${pathname}${next.size ? `?${next}` : ""}`);
+
   const setParam = (key: string, value: string | null) => {
     const next = new URLSearchParams(params.toString());
     if (value) next.set(key, value);
     else next.delete(key);
-    router.replace(`${pathname}${next.size ? `?${next}` : ""}`, { scroll: false });
+    show(next);
   };
 
   const families = useMemo(
@@ -162,7 +164,7 @@ export function CatalogBrowser({
         <div className="mt-4 flex min-h-8 flex-wrap items-center gap-2 text-sm text-muted-foreground">
           <span>{filtered.length} {filtered.length === 1 ? "perfume" : "perfumes"}</span>
           {activeCount > 0 && (
-            <button className="inline-flex items-center gap-1 text-marrom underline underline-offset-4" onClick={() => router.replace(pathname, { scroll: false })}>
+            <button className="inline-flex items-center gap-1 text-marrom underline underline-offset-4" onClick={() => show(new URLSearchParams(q ? { q } : {}))}>
               <X className="size-3.5" /> Limpar filtros
             </button>
           )}

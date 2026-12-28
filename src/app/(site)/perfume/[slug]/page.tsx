@@ -8,8 +8,8 @@ import { Price } from "@/components/site/price";
 import { ProductCard, toCartItem } from "@/components/site/product-card";
 import { ProductGallery } from "@/components/site/product-gallery";
 import { getCatalog, getProductBySlug, getSettings } from "@/lib/data";
-import { effectivePrice, formatBRL, genderLabel } from "@/lib/format";
-import { whatsappLink } from "@/lib/whatsapp";
+import { effectivePrice, genderLabel } from "@/lib/format";
+import { buildQuestionMessage, buildRestockMessage, whatsappLink } from "@/lib/whatsapp";
 
 export const revalidate = 300;
 
@@ -38,7 +38,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const related = products
     .filter((p) => p.id !== product.id && (p.family === product.family || p.brand_id === product.brand_id))
     .slice(0, 4);
-  const askText = `Olá, Made Importados! Tenho interesse no ${product.name}${product.volume_ml ? ` ${product.volume_ml}ml` : ""} (${formatBRL(effectivePrice(product))}). Está disponível?`;
+  const whatsappText = soldOut ? buildRestockMessage(product) : buildQuestionMessage(product, effectivePrice(product));
 
   const specs = [
     product.brand && ["Marca", product.brand.name],
@@ -84,7 +84,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
             <AddToCartButton item={toCartItem(product)} size="lg" className="h-12 sm:flex-1" />
             <a
-              href={whatsappLink(settings.whatsapp_number, askText)}
+              href={whatsappLink(settings.whatsapp_number, whatsappText)}
               target="_blank"
               rel="noopener"
               className="inline-flex h-12 items-center sm:flex-1 justify-center gap-2 rounded-full border border-marrom px-6 text-sm font-medium transition-colors hover:bg-marrom hover:text-marfim"

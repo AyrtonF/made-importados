@@ -1,5 +1,5 @@
 import { formatBRL } from "./format";
-import type { OrderLine } from "./types";
+import type { OrderLine, Product } from "./types";
 
 export function onlyDigits(s: string): string {
   return s.replace(/\D/g, "");
@@ -8,6 +8,22 @@ export function onlyDigits(s: string): string {
 export function whatsappLink(number: string, text?: string): string {
   const base = `https://wa.me/${onlyDigits(number)}`;
   return text ? `${base}?text=${encodeURIComponent(text)}` : base;
+}
+
+/** Rodapé e página Sobre: contato sem produto específico. */
+export const CONTACT_MESSAGE = "Olá, Made Importados! Vim pelo site e gostaria de um atendimento.";
+
+type ProductRef = Pick<Product, "name" | "volume_ml">;
+const productLabel = (p: ProductRef) => `${p.name}${p.volume_ml ? ` ${p.volume_ml}ml` : ""}`;
+
+/** Botão "Tirar dúvida": termina em aberto para o cliente completar com a pergunta. */
+export function buildQuestionMessage(product: ProductRef, price: number): string {
+  return `Olá, Made Importados! Estou vendo o ${productLabel(product)} (${formatBRL(price)}) no site e tenho uma dúvida sobre ele: `;
+}
+
+/** Botão "Avise-me", que só aparece com o produto esgotado. */
+export function buildRestockMessage(product: ProductRef): string {
+  return `Olá, Made Importados! Vi no site que o ${productLabel(product)} está esgotado. Pode me avisar por aqui quando ele voltar ao estoque?`;
 }
 
 export function buildOrderMessage(params: {

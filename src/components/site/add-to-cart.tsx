@@ -35,8 +35,9 @@ export function AddToCartButton({
       onClick={() => {
         const ok = add(item);
         if (ok) {
-          toast.success(`${item.name} foi para a sacola`);
+          // A gaveta já mostra o item; o aviso por cima cobriria o título dela.
           if (openDrawer) setOpen(true);
+          else toast.success(`${item.name} foi para a sacola`);
         }
       }}
     >

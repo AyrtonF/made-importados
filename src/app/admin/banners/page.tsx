@@ -9,8 +9,9 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { ConfirmButton } from "@/components/admin/confirm-button";
 import { BannerImageField } from "@/components/admin/banner-image-field";
+import { BannerPreview } from "@/components/admin/banner-preview";
 import { PageHeader, Panel } from "@/components/admin/page-header";
-import { Field } from "@/components/admin/product-form";
+import { Field, fromLocalInput, toLocalInput } from "@/components/admin/product-form";
 import type { Banner } from "@/lib/types";
 import { deleteImage, errorMessage, publish, sb, useLoad } from "@/lib/admin/client";
 
@@ -101,23 +102,32 @@ export default function BannersPage() {
       )}
 
       <Dialog open={!!draft} onOpenChange={(o) => !o && setDraft(null)}>
-        <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-2xl">
+        <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-2xl lg:max-w-6xl">
           <DialogHeader><DialogTitle>{draft?.id ? "Editar banner" : "Novo banner"}</DialogTitle></DialogHeader>
           {draft && (
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="sm:col-span-2">
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-                  <BannerImageField label="Computador" width={1920} height={800} value={draft.image_desktop} onChange={(v) => setDraft({ ...draft, image_desktop: v })} className="w-full shrink-0 sm:w-96" />
-                  <BannerImageField label="Celular" width={1080} height={1350} value={draft.image_mobile} onChange={(v) => setDraft({ ...draft, image_mobile: v })} className="w-32 shrink-0" />
-                </div>
-                <p className="mt-2 text-xs text-muted-foreground">O título e o botão ficam por cima da imagem (à esquerda no computador, no centro no celular). Medida em laranja: imagem fora do tamanho ideal, que será cortada.</p>
+            <div className="grid gap-x-6 gap-y-4 lg:grid-cols-[1fr_27rem] lg:grid-rows-[auto_1fr]">
+              <div className="min-w-0">
+                <p className="mb-2 text-sm font-medium">Como vai ficar na loja</p>
+                <BannerPreview banner={draft} />
+                <p className="mt-2 text-xs text-muted-foreground">A prévia muda enquanto você edita. O corte da imagem varia um pouco conforme o tamanho da tela de cada cliente.</p>
               </div>
-              <Field label="Título" className="sm:col-span-2"><Input value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} /></Field>
-              <Field label="Subtítulo" className="sm:col-span-2"><Input value={draft.subtitle} onChange={(e) => setDraft({ ...draft, subtitle: e.target.value })} /></Field>
-              <Field label="Texto do botão"><Input value={draft.cta_label ?? ""} onChange={(e) => setDraft({ ...draft, cta_label: e.target.value || null })} /></Field>
-              <Field label="Link do botão" hint="Ex.: /perfumes?promo=1"><Input value={draft.cta_href ?? ""} onChange={(e) => setDraft({ ...draft, cta_href: e.target.value || null })} /></Field>
-              <Field label="Mostrar a partir de"><Input type="datetime-local" value={draft.starts_at?.slice(0, 16) ?? ""} onChange={(e) => setDraft({ ...draft, starts_at: e.target.value ? new Date(e.target.value).toISOString() : null })} /></Field>
-              <Field label="Mostrar até"><Input type="datetime-local" value={draft.ends_at?.slice(0, 16) ?? ""} onChange={(e) => setDraft({ ...draft, ends_at: e.target.value ? new Date(e.target.value).toISOString() : null })} /></Field>
+              <div className="grid content-start gap-3 lg:row-span-2 sm:grid-cols-2">
+                <div className="sm:col-span-2">
+                  <div className="flex items-start gap-4">
+                    <BannerImageField label="Imagem no computador" width={1920} height={800} value={draft.image_desktop} onChange={(v) => setDraft((d) => d && { ...d, image_desktop: v })} className="min-w-0 flex-1" />
+                    <BannerImageField label="No celular" width={1080} height={1350} value={draft.image_mobile} onChange={(v) => setDraft((d) => d && { ...d, image_mobile: v })} className="w-24 shrink-0" />
+                  </div>
+                  <p className="mt-1 text-xs text-muted-foreground">Medida em laranja: imagem fora do tamanho ideal.</p>
+                </div>
+                <Field label="Título" className="sm:col-span-2"><Input value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} /></Field>
+                <Field label="Subtítulo" className="sm:col-span-2"><Input value={draft.subtitle} onChange={(e) => setDraft({ ...draft, subtitle: e.target.value })} /></Field>
+                <Field label="Texto do botão"><Input value={draft.cta_label ?? ""} onChange={(e) => setDraft({ ...draft, cta_label: e.target.value || null })} /></Field>
+                <Field label="Link do botão"><Input placeholder="/perfumes?promo=1" value={draft.cta_href ?? ""} onChange={(e) => setDraft({ ...draft, cta_href: e.target.value || null })} /></Field>
+              </div>
+              <div className="grid content-start gap-3 sm:grid-cols-2">
+                <Field label="Mostrar a partir de"><Input type="datetime-local" value={toLocalInput(draft.starts_at)} onChange={(e) => setDraft({ ...draft, starts_at: fromLocalInput(e.target.value) })} /></Field>
+                <Field label="Mostrar até"><Input type="datetime-local" value={toLocalInput(draft.ends_at)} onChange={(e) => setDraft({ ...draft, ends_at: fromLocalInput(e.target.value) })} /></Field>
+              </div>
             </div>
           )}
           <DialogFooter className="items-center sm:justify-between">

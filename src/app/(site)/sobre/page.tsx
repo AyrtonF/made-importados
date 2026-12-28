@@ -3,7 +3,7 @@ import { MessageCircle } from "lucide-react";
 import { InstagramIcon } from "@/components/site/icons";
 import { SectionTitle } from "@/components/site/ornament";
 import { getSettings } from "@/lib/data";
-import { whatsappLink } from "@/lib/whatsapp";
+import { CONTACT_MESSAGE, whatsappLink } from "@/lib/whatsapp";
 
 export const revalidate = 300;
 export const metadata: Metadata = { title: "Sobre e contato" };
@@ -21,7 +21,7 @@ export default async function SobrePage() {
         </div>
       )}
       <div className="mt-12 flex flex-col justify-center gap-3 sm:flex-row">
-        <a href={whatsappLink(s.whatsapp_number, "Olá, Made Importados!")} target="_blank" rel="noopener" className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-marrom px-8 text-sm text-marfim hover:bg-ebano">
+        <a href={whatsappLink(s.whatsapp_number, CONTACT_MESSAGE)} target="_blank" rel="noopener" className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-marrom px-8 text-sm text-marfim hover:bg-ebano">
           <MessageCircle className="size-4" /> Falar no WhatsApp
         </a>
         <a href={`https://www.instagram.com/${s.instagram_handle}/`} target="_blank" rel="noopener" className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-marrom px-8 text-sm hover:bg-marrom hover:text-marfim">
