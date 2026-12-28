@@ -322,12 +322,12 @@ declare
   v_expires timestamptz;
   v_client text := nullif(nullif(current_setting('request.headers', true), '')::json->>'x-client-hash', '');
 begin
-  -- No máximo 3 pedidos por hora da mesma conexão, para dificultar pedidos falsos que prendem o estoque.
+  -- No máximo 10 pedidos por hora da mesma conexão, para dificultar pedidos falsos que prendem o estoque.
   if v_client is not null then
     perform pg_advisory_xact_lock(hashtext(v_client));
     if (select count(*) from public.orders
-         where client_hash = v_client and created_at > now() - interval '1 hour') >= 3 then
-      raise exception 'Você já fez 3 pedidos na última hora. Tente mais tarde ou fale com a loja no WhatsApp.';
+         where client_hash = v_client and created_at > now() - interval '1 hour') >= 10 then
+      raise exception 'Já foram feitos 10 pedidos na última hora por esta internet. Tente mais tarde ou fale com a loja no WhatsApp.';
     end if;
   end if;
 
