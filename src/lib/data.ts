@@ -4,6 +4,12 @@ import { getPublicClient } from "./supabase/public";
 import { isSupabaseConfigured } from "./supabase/config";
 import type { Availability, Banner, Brand, Category, Product, ProductView, Settings } from "./types";
 
+// O papel anônimo só lê estas colunas (grants no schema.sql): os dados do dólar são da administradora.
+const PRODUCT_COLUMNS =
+  "id,name,slug,brand_id,category_id,gender,family,volume_ml,concentration,description,notes_top,notes_heart,notes_base,images,price,promo_price,promo_starts_at,promo_ends_at,stock,featured,active,sort_order,created_at,updated_at";
+const SETTINGS_COLUMNS =
+  "whatsapp_number,instagram_handle,announcement,about_text,delivery_text,low_stock_threshold,reservation_hours,max_qty_per_item";
+
 function attach(products: Product[], brands: Brand[], categories: Category[], availability: Availability[] = []): ProductView[] {
   const a = new Map(availability.map((x) => [x.product_id, x]));
   const b = new Map(brands.map((x) => [x.id, x]));
@@ -12,7 +18,8 @@ function attach(products: Product[], brands: Brand[], categories: Category[], av
     ...p,
     price: Number(p.price),
     promo_price: p.promo_price == null ? null : Number(p.promo_price),
-    usd_ref: p.usd_ref == null ? null : Number(p.usd_ref),
+    usd_ref: null,
+    usd_pass_through: null,
     brand: p.brand_id ? (b.get(p.brand_id) ?? null) : null,
     category: p.category_id ? (c.get(p.category_id) ?? null) : null,
     // Na vitrine, estoque = disponível (já sem o que está reservado em pedidos aguardando)
@@ -23,7 +30,7 @@ function attach(products: Product[], brands: Brand[], categories: Category[], av
 
 export async function getSettings(): Promise<Settings> {
   if (!isSupabaseConfigured) return demoSettings;
-  const { data, error } = await getPublicClient().from("settings").select("*").eq("id", 1).single();
+  const { data, error } = await getPublicClient().from("settings").select(SETTINGS_COLUMNS).eq("id", 1).single();
   if (error || !data) return demoSettings;
   return data as Settings;
 }
@@ -44,7 +51,7 @@ export async function getCatalog(): Promise<Catalog> {
   }
   const supabase = getPublicClient();
   const [products, categories, brands, availability] = await Promise.all([
-    supabase.from("products").select("*").eq("active", true).order("sort_order").order("created_at", { ascending: false }),
+    supabase.from("products").select(PRODUCT_COLUMNS).eq("active", true).order("sort_order").order("created_at", { ascending: false }),
     supabase.from("categories").select("*").order("sort_order"),
     supabase.from("brands").select("*").order("name"),
     supabase.rpc("product_availability", undefined, { get: true }),

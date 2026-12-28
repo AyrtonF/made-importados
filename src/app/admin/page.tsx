@@ -4,7 +4,7 @@ import Link from "next/link";
 import { AlertTriangle, BadgeDollarSign, Boxes, PackageX, Receipt, Wallet } from "lucide-react";
 import { PageHeader, Panel } from "@/components/admin/page-header";
 import { withSpread } from "@/lib/pricing";
-import type { Product, Settings } from "@/lib/types";
+import type { Product, AdminSettings } from "@/lib/types";
 import { buildPreview } from "@/lib/usd-preview";
 import { errorMessage, sb, useLoad } from "@/lib/admin/client";
 import { fetchSales, monthStart, recifeDay, startOfDay, sumSales } from "@/lib/admin/cash";
@@ -27,7 +27,7 @@ export default function AdminHome() {
     if (failed) throw new Error(errorMessage(failed));
     const open = (pending.data ?? []).filter((o) => o.expires_at && new Date(o.expires_at) > now);
     const since = (d: Date) => sumSales(sales.filter((o) => new Date(o.confirmed_at) >= d));
-    const s = settings.data as Settings;
+    const s = settings.data as AdminSettings;
     const list = (products.data ?? []) as Product[];
     const r = rate.data?.[0] ? withSpread(Number(rate.data[0].rate), s.usd_spread_pct) : null;
     const flagged = r ? buildPreview(list, r, s).rows.filter((x) => x.flagged).length : 0;

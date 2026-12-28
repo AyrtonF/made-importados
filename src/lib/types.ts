@@ -73,6 +73,7 @@ export interface Banner {
   ends_at: string | null;
 }
 
+/** Configurações que a vitrine pode ler. */
 export interface Settings {
   whatsapp_number: string;
   instagram_handle: string;
@@ -80,16 +81,20 @@ export interface Settings {
   about_text: string;
   delivery_text: string;
   low_stock_threshold: number;
+  /** Horas até a reserva de um pedido não concluído expirar. */
+  reservation_hours: number;
+  /** Máximo de unidades do mesmo produto em cada pedido. */
+  max_qty_per_item: number;
+}
+
+/** Linha completa de settings; os campos do dólar só a administradora lê. */
+export interface AdminSettings extends Settings {
   usd_alert_threshold_pct: number;
   usd_pass_through_pct: number;
   usd_spread_pct: number;
   usd_rounding: Rounding;
   usd_apply_to_promo: boolean;
   usd_dismissed_rate: number | null;
-  /** Horas até a reserva de um pedido não concluído expirar. */
-  reservation_hours: number;
-  /** Máximo de unidades do mesmo produto em cada pedido. */
-  max_qty_per_item: number;
 }
 
 export interface OrderLine {

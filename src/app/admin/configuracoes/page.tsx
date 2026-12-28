@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { PageHeader, Panel } from "@/components/admin/page-header";
 import { Field, Toggle } from "@/components/admin/product-form";
-import type { Rounding, Settings } from "@/lib/types";
+import type { Rounding, AdminSettings } from "@/lib/types";
 import { onlyDigits } from "@/lib/whatsapp";
 import { errorMessage, publish, sb, useLoad } from "@/lib/admin/client";
 
@@ -17,17 +17,17 @@ export default function ConfiguracoesPage() {
   const { data } = useLoad(async () => {
     const { data, error } = await sb().from("settings").select("*").eq("id", 1).single();
     if (error) throw error;
-    return data as Settings;
+    return data as AdminSettings;
   });
   if (!data) return <p className="text-muted-foreground">Carregando...</p>;
   return <SettingsForm initial={data} />;
 }
 
-function SettingsForm({ initial }: { initial: Settings }) {
-  const [s, setS] = useState<Settings>(initial);
+function SettingsForm({ initial }: { initial: AdminSettings }) {
+  const [s, setS] = useState<AdminSettings>(initial);
   const [saving, setSaving] = useState(false);
 
-  const set = <K extends keyof Settings>(k: K, v: Settings[K]) => setS({ ...s, [k]: v });
+  const set = <K extends keyof AdminSettings>(k: K, v: AdminSettings[K]) => setS({ ...s, [k]: v });
   const n = (v: string) => Number(v.replace(",", ".")) || 0;
 
   const save = async () => {

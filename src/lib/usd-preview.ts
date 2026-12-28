@@ -1,5 +1,5 @@
 import { suggestPrice, usdVariationPct } from "./pricing";
-import type { Product, Settings } from "./types";
+import type { Product, AdminSettings } from "./types";
 
 export interface PreviewRow {
   product: Product;
@@ -10,7 +10,7 @@ export interface PreviewRow {
   flagged: boolean;
 }
 
-export function buildPreview(products: Product[], rate: number, s: Settings): { rows: PreviewRow[]; missingRef: Product[] } {
+export function buildPreview(products: Product[], rate: number, s: AdminSettings): { rows: PreviewRow[]; missingRef: Product[] } {
   const rows: PreviewRow[] = [];
   const missingRef: Product[] = [];
   for (const p of products) {

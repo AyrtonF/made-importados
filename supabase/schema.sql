@@ -157,7 +157,9 @@ create index if not exists orders_status_idx on public.orders (status, created_a
 -- Reserva: enquanto status = 'novo' e expires_at > now(), os itens contam como reservados.
 alter table public.orders
   add column if not exists expires_at timestamptz,
-  add column if not exists confirmed_at timestamptz;
+  add column if not exists confirmed_at timestamptz,
+  add column if not exists client_hash text; -- conexão que fez o pedido (hash, nunca o IP)
+create index if not exists orders_client_idx on public.orders (client_hash, created_at);
 -- Pedidos criados antes destas colunas
 update public.orders set expires_at = created_at + interval '24 hours' where expires_at is null;
 update public.orders set confirmed_at = updated_at where status = 'confirmado' and confirmed_at is null;
@@ -188,12 +190,27 @@ drop policy if exists "public read categories" on public.categories;
 create policy "public read categories" on public.categories for select using (true);
 drop policy if exists "public read brands" on public.brands;
 create policy "public read brands" on public.brands for select using (true);
-drop policy if exists "public read products" on public.products;
-create policy "public read products" on public.products for select using (active or public.is_admin());
 drop policy if exists "public read banners" on public.banners;
 create policy "public read banners" on public.banners for select using (active or public.is_admin());
+
+-- A vitrine (anon) lê só estas colunas; repasse, spread e dólar de referência
+-- ficam para a administradora. Coluna nova que a vitrine usar entra aqui.
 drop policy if exists "public read settings" on public.settings;
-create policy "public read settings" on public.settings for select using (true);
+create policy "public read settings" on public.settings for select to anon using (true);
+drop policy if exists "admin read settings" on public.settings;
+create policy "admin read settings" on public.settings for select to authenticated using (public.is_admin());
+drop policy if exists "public read products" on public.products;
+create policy "public read products" on public.products for select to anon using (active);
+drop policy if exists "admin read products" on public.products;
+create policy "admin read products" on public.products for select to authenticated using (public.is_admin());
+
+revoke select on public.settings from anon;
+grant select (id, whatsapp_number, instagram_handle, announcement, about_text, delivery_text,
+  low_stock_threshold, reservation_hours, max_qty_per_item, updated_at) on public.settings to anon;
+revoke select on public.products from anon;
+grant select (id, name, slug, brand_id, category_id, gender, family, volume_ml, concentration, description,
+  notes_top, notes_heart, notes_base, images, price, promo_price, promo_starts_at, promo_ends_at, stock,
+  featured, active, sort_order, created_at, updated_at) on public.products to anon;
 
 -- Escrita só de administradoras
 do $$
@@ -303,7 +320,17 @@ declare
   v_max integer;
   v_available integer;
   v_expires timestamptz;
+  v_client text := nullif(nullif(current_setting('request.headers', true), '')::json->>'x-client-hash', '');
 begin
+  -- No máximo 3 pedidos por hora da mesma conexão, para dificultar pedidos falsos que prendem o estoque.
+  if v_client is not null then
+    perform pg_advisory_xact_lock(hashtext(v_client));
+    if (select count(*) from public.orders
+         where client_hash = v_client and created_at > now() - interval '1 hour') >= 3 then
+      raise exception 'Você já fez 3 pedidos na última hora. Tente mais tarde ou fale com a loja no WhatsApp.';
+    end if;
+  end if;
+
   if jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) = 0 then
     raise exception 'Sacola vazia';
   end if;
@@ -364,16 +391,17 @@ begin
   end loop;
 
   v_expires := now() + v_hours * interval '1 hour';
-  insert into public.orders (customer_name, delivery_method, location, notes, items, subtotal, expires_at)
-  values (trim(p_customer_name), p_delivery_method, nullif(trim(p_location), ''), nullif(trim(p_notes), ''), v_lines, v_subtotal, v_expires)
+  insert into public.orders (customer_name, delivery_method, location, notes, items, subtotal, expires_at, client_hash)
+  values (trim(p_customer_name), p_delivery_method, nullif(trim(p_location), ''), nullif(trim(p_notes), ''), v_lines, v_subtotal, v_expires, v_client)
   returning id into v_order_id;
 
   return jsonb_build_object('order_id', v_order_id, 'items', v_lines, 'subtotal', v_subtotal, 'expires_at', v_expires);
 end;
 $$;
 
-revoke all on function public.create_order(text, text, text, text, jsonb) from public;
-grant execute on function public.create_order(text, text, text, text, jsonb) to anon, authenticated;
+-- Só o servidor da loja (service role) cria pedidos: é ele que informa a conexão do limite acima.
+revoke all on function public.create_order(text, text, text, text, jsonb) from public, anon, authenticated;
+grant execute on function public.create_order(text, text, text, text, jsonb) to service_role;
 
 -- Muda status do pedido e ajusta o estoque (confirmar baixa, cancelar devolve se já baixou).
 -- confirmed_at é a data da venda no caixa; reabrir renova a reserva.

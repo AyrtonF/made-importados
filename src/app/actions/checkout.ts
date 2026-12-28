@@ -1,11 +1,13 @@
 "use server";
 
+import { createHash } from "node:crypto";
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { z } from "zod";
 import { getCatalog, getSettings } from "@/lib/data";
 import { effectivePrice } from "@/lib/format";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { getPublicClient } from "@/lib/supabase/public";
+import { getPublicClient, getServiceClient } from "@/lib/supabase/public";
 import type { OrderLine } from "@/lib/types";
 import { buildOrderMessage, whatsappLink } from "@/lib/whatsapp";
 
@@ -23,6 +25,26 @@ const schema = z.object({
 export type CheckoutInput = z.input<typeof schema>;
 export type CheckoutResult = { ok: true; url: string; orderId: number | null } | { ok: false; error: string };
 
+/**
+ * Identifica a conexão sem guardar o IP: create_order limita pedidos seguidos por ela.
+ * Só a Cloudflare define cf-connecting-ip; no computador local não há limite.
+ */
+async function clientHeaders(): Promise<Record<string, string>> {
+  const ip = (await headers()).get("cf-connecting-ip");
+  if (!ip) return {};
+  let source = ip;
+  if (ip.includes(":")) {
+    // No IPv6 cada casa recebe um bloco /64 inteiro, então conta o bloco.
+    const [head, tail] = ip.split("::");
+    const left = head ? head.split(":") : [];
+    const right = tail ? tail.split(":") : [];
+    const zeros = Array(Math.max(8 - left.length - right.length, 0)).fill("0");
+    source = [...left, ...zeros, ...right].slice(0, 4).join(":");
+  }
+  const hash = createHash("sha256").update(`${process.env.SUPABASE_SERVICE_ROLE_KEY}:${source}`).digest("hex");
+  return { "x-client-hash": hash };
+}
+
 export async function checkout(input: CheckoutInput): Promise<CheckoutResult> {
   const parsed = schema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Dados inválidos" };
@@ -37,7 +59,7 @@ export async function checkout(input: CheckoutInput): Promise<CheckoutResult> {
   let subtotal: number;
 
   if (isSupabaseConfigured) {
-    const { data: result, error } = await getPublicClient().rpc("create_order", {
+    const { data: result, error } = await (getServiceClient(await clientHeaders()) ?? getPublicClient()).rpc("create_order", {
       p_customer_name: data.customerName,
       p_delivery_method: data.deliveryMethod,
       p_location: data.location,

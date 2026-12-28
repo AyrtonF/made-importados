@@ -12,7 +12,7 @@ import { ConfirmButton } from "@/components/admin/confirm-button";
 import { PageHeader, Panel } from "@/components/admin/page-header";
 import { formatBRL, formatDate } from "@/lib/format";
 import { withSpread } from "@/lib/pricing";
-import type { PriceAdjustment, Product, Settings, UsdRate } from "@/lib/types";
+import type { PriceAdjustment, Product, AdminSettings, UsdRate } from "@/lib/types";
 import { buildPreview } from "@/lib/usd-preview";
 import { cn } from "@/lib/utils";
 import { errorMessage, publish, sb, useLoad } from "@/lib/admin/client";
@@ -32,7 +32,7 @@ export default function DolarPage() {
     return {
       rates: ((rates.data ?? []) as UsdRate[]).map((r) => ({ ...r, rate: Number(r.rate) })),
       products: (products.data as Product[]).map((p) => ({ ...p, price: Number(p.price), promo_price: p.promo_price == null ? null : Number(p.promo_price) })),
-      settings: settings.data as Settings,
+      settings: settings.data as AdminSettings,
       adjustments: (adjustments.data ?? []) as PriceAdjustment[],
     };
   });

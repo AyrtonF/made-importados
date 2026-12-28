@@ -14,8 +14,8 @@
   // Crie o namespace com: npx wrangler kv namespace create NEXT_INC_CACHE_KV
   // e cole o id retornado nos dois campos abaixo (o mesmo namespace serve aos dois).
   "kv_namespaces": [
-    { "binding": "NEXT_INC_CACHE_KV", "id": "COLE_AQUI_O_ID_DO_KV" },
-    { "binding": "NEXT_TAG_CACHE_KV", "id": "COLE_AQUI_O_ID_DO_KV" }
+    { "binding": "NEXT_INC_CACHE_KV", "id": "d61bf5459d4f4005a57906ab541b7f21" },
+    { "binding": "NEXT_TAG_CACHE_KV", "id": "d61bf5459d4f4005a57906ab541b7f21" }
   ],
   "observability": { "enabled": true }
 }

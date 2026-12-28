@@ -14,11 +14,12 @@ export function getPublicClient(): SupabaseClient {
   return client;
 }
 
-/** Cliente com service role: só para a rotina do dólar (ignora RLS). */
-export function getServiceClient(): SupabaseClient | null {
+/** Cliente com service role (ignora RLS): rotina do dólar e criação de pedidos. */
+export function getServiceClient(headers: Record<string, string> = {}): SupabaseClient | null {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!SUPABASE_URL || !key) return null;
   return createClient(SUPABASE_URL, key, {
     auth: { persistSession: false, autoRefreshToken: false },
+    global: { headers },
   });
 }

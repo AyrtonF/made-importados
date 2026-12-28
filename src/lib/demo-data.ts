@@ -12,12 +12,6 @@ export const demoSettings: Settings = {
     "A Made Importados nasceu da paixão pela perfumaria árabe: fragrâncias intensas, marcantes e de alta fixação, escolhidas uma a uma. Atendemos pelo WhatsApp para te ajudar a encontrar o perfume certo para cada momento.",
   delivery_text: "Entregamos em Recife e região metropolitana. Também enviamos para todo o Brasil; consulte o frete no WhatsApp.",
   low_stock_threshold: 3,
-  usd_alert_threshold_pct: 3,
-  usd_pass_through_pct: 60,
-  usd_spread_pct: 0,
-  usd_rounding: "ending90",
-  usd_apply_to_promo: false,
-  usd_dismissed_rate: null,
   reservation_hours: 24,
   max_qty_per_item: 3,
 };
