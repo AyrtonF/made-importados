@@ -1,12 +1,17 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Gem, MessageCircle, Sparkles } from "lucide-react";
 import { BannerCarousel } from "@/components/site/banner-carousel";
+import { JsonLd } from "@/components/site/json-ld";
 import { SectionTitle } from "@/components/site/ornament";
 import { ProductCard } from "@/components/site/product-card";
 import { getBanners, getCatalog, getSettings } from "@/lib/data";
 import { isPromoActive } from "@/lib/format";
+import { absoluteUrl } from "@/lib/seo";
+import { SITE_NAME } from "@/lib/site";
 
 export const revalidate = 300;
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function HomePage() {
   const [banners, catalog, settings] = await Promise.all([getBanners(), getCatalog(), getSettings()]);
@@ -16,6 +21,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", name: SITE_NAME, url: absoluteUrl("/") }} />
       <BannerCarousel banners={banners} />
 
       <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">

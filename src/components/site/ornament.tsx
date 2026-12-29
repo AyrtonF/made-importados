@@ -18,16 +18,19 @@ export function SectionTitle({
   title,
   className,
   light = false,
+  as: Heading = "h2",
 }: {
   eyebrow?: string;
   title: string;
   className?: string;
   light?: boolean;
+  /** "h1" no título principal da página. */
+  as?: "h1" | "h2";
 }) {
   return (
     <div className={cn("text-center", className)}>
       {eyebrow && <p className={cn("eyebrow mb-3", light ? "text-dourado" : "text-dourado-escuro")}>{eyebrow}</p>}
-      <h2 className={cn("font-display text-3xl sm:text-4xl", light ? "text-marfim" : "text-marrom")}>{title}</h2>
+      <Heading className={cn("font-display text-3xl sm:text-4xl", light ? "text-marfim" : "text-marrom")}>{title}</Heading>
       <Ornament className="mt-4" />
     </div>
   );

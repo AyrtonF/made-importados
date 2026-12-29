@@ -3,12 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft, MessageCircle } from "lucide-react";
 import { AddToCartButton } from "@/components/site/add-to-cart";
+import { JsonLd } from "@/components/site/json-ld";
 import { Ornament } from "@/components/site/ornament";
 import { Price } from "@/components/site/price";
 import { ProductCard, toCartItem } from "@/components/site/product-card";
 import { ProductGallery } from "@/components/site/product-gallery";
 import { getCatalog, getProductBySlug, getSettings } from "@/lib/data";
 import { effectivePrice, genderLabel } from "@/lib/format";
+import { productDescription, productJsonLd, productSearchName } from "@/lib/seo";
 import { buildQuestionMessage, buildRestockMessage, whatsappLink } from "@/lib/whatsapp";
 
 export const revalidate = 300;
@@ -23,8 +25,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const p = await getProductBySlug(slug);
   if (!p) return { title: "Perfume não encontrado" };
   return {
-    title: `${p.name}${p.volume_ml ? ` ${p.volume_ml}ml` : ""}${p.brand ? ` · ${p.brand.name}` : ""}`,
-    description: p.description.slice(0, 160),
+    title: productSearchName(p),
+    description: productDescription(p),
+    alternates: { canonical: `/perfume/${p.slug}` },
     openGraph: { images: p.images[0] ? [p.images[0]] : [] },
   };
 }
@@ -56,13 +59,14 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-14">
+      <JsonLd data={productJsonLd(product)} />
       <Link href="/perfumes" className="mb-6 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-marrom">
         <ChevronLeft className="size-4" /> Perfumes
       </Link>
 
       <div className="grid gap-10 md:grid-cols-2 lg:gap-16">
         <div className="mx-auto w-full max-w-md md:max-w-none">
-          <ProductGallery images={product.images} alt={product.name} />
+          <ProductGallery images={product.images} alt={productSearchName(product)} />
         </div>
 
         <div className="md:pt-6">

@@ -1,16 +1,18 @@
 import type { Metadata, Viewport } from "next";
 import { Italiana, Poppins } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
+import { SITE_DESCRIPTION, SITE_INDEXABLE, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const italiana = Italiana({ weight: "400", subsets: ["latin"], variable: "--font-italiana", display: "swap" });
 const poppins = Poppins({ weight: ["300", "400", "500", "600"], subsets: ["latin"], variable: "--font-poppins", display: "swap" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
-  title: { default: "Made Importados · Perfumaria árabe e importada", template: "%s · Made Importados" },
-  description: "Perfumes árabes e importados selecionados, com atendimento personalizado pelo WhatsApp.",
-  openGraph: { type: "website", locale: "pt_BR", siteName: "Made Importados" },
+  metadataBase: new URL(SITE_URL),
+  title: { default: SITE_TITLE, template: `%s · ${SITE_NAME}` },
+  description: SITE_DESCRIPTION,
+  openGraph: { type: "website", locale: "pt_BR", siteName: SITE_NAME },
+  ...(!SITE_INDEXABLE && { robots: { index: false } }),
 };
 
 export const viewport: Viewport = { themeColor: "#1E1614" };
