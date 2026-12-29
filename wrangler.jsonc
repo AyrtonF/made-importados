@@ -19,5 +19,10 @@
   ],
   // Preserva as variáveis criadas no painel da Cloudflare a cada publicação.
   "keep_vars": true,
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "madelonimportados.com.br", "custom_domain": true },
+    { "pattern": "www.madelonimportados.com.br", "custom_domain": true }
+  ],
   "observability": { "enabled": true }
 }
