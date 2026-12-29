@@ -67,6 +67,9 @@ export interface Banner {
   cta_href: string | null;
   image_desktop: string | null;
   image_mobile: string | null;
+  /** Sem imagem própria, usa a do outro aparelho; false esconde o banner ali. */
+  reuse_on_desktop: boolean;
+  reuse_on_mobile: boolean;
   sort_order: number;
   active: boolean;
   starts_at: string | null;

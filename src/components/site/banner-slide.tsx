@@ -1,18 +1,23 @@
 import Link from "next/link";
+import type { BannerDevice } from "@/lib/banners";
 import type { Banner } from "@/lib/types";
 
 export type BannerContent = Pick<Banner, "title" | "subtitle" | "cta_label" | "cta_href" | "image_desktop" | "image_mobile">;
+
+// Imagem de 1 px: evita baixar o banner no aparelho em que ele está escondido.
+const BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
 
 const CTA_CLASS =
   "mt-9 inline-flex h-12 items-center justify-center rounded-full border border-dourado px-8 text-sm tracking-wider text-marfim transition-colors hover:bg-dourado hover:text-ebano";
 
 /** Usado na loja e na prévia do painel (preview), para as duas ficarem sempre iguais. */
-export function BannerSlide({ banner, priority = false, preview = false }: { banner: BannerContent; priority?: boolean; preview?: boolean }) {
+export function BannerSlide({ banner, priority = false, preview = false, only }: { banner: BannerContent; priority?: boolean; preview?: boolean; only?: BannerDevice }) {
   const hasImage = Boolean(banner.image_desktop || banner.image_mobile);
   return (
     <div className="relative isolate flex h-[72svh] max-h-[680px] min-h-[480px] items-center overflow-hidden bg-ebano sm:h-auto sm:max-h-none sm:min-h-[560px] lg:min-h-[620px]">
       {hasImage ? (
         <picture>
+          {only && <source media={only === "mobile" ? "(min-width: 768px)" : "(max-width: 767px)"} srcSet={BLANK} />}
           {banner.image_mobile && <source media="(max-width: 767px)" srcSet={banner.image_mobile} />}
           <img
             src={banner.image_desktop ?? banner.image_mobile ?? ""}

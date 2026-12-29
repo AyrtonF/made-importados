@@ -2,8 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { cn } from "@/lib/utils";
+import { EyeOff } from "lucide-react";
 import { BannerSlide, type BannerContent } from "@/components/site/banner-slide";
+import { bannerShowsOn, type BannerDevice, type BannerImages } from "@/lib/banners";
+import { cn } from "@/lib/utils";
 
 /** Telas simuladas. A altura importa: no celular o banner ocupa parte da altura da tela. */
 const SCREENS = {
@@ -15,7 +17,7 @@ const SCREENS = {
  * Prévia ao vivo do banner, com o mesmo componente da loja. O iframe tem a largura real
  * da tela simulada, então as regras responsivas valem dentro dele; depois ele é reduzido.
  */
-export function BannerPreview({ screen, banner, className }: { screen: keyof typeof SCREENS; banner: BannerContent; className?: string }) {
+export function BannerPreview({ screen, banner, className }: { screen: BannerDevice; banner: BannerContent & BannerImages; className?: string }) {
   const { label, width, height } = SCREENS[screen];
   const box = useRef<HTMLDivElement>(null);
   const [body, setBody] = useState<HTMLElement | null>(null);
@@ -46,11 +48,12 @@ export function BannerPreview({ screen, banner, className }: { screen: keyof typ
   };
 
   const scale = boxWidth / width;
+  const hidden = !bannerShowsOn(banner, screen);
 
   return (
     <div className={cn("min-w-0", className)}>
       <p className="mb-1.5 text-xs text-muted-foreground">{label}</p>
-      <div ref={box} inert className="relative w-full overflow-hidden rounded-lg bg-ebano" style={{ aspectRatio: `${width} / ${slideHeight}` }}>
+      <div ref={box} inert className={cn("relative w-full overflow-hidden rounded-lg", hidden ? "bg-rose-nevoa" : "bg-ebano")} style={{ aspectRatio: `${width} / ${slideHeight}` }}>
         <iframe
           title={`Prévia do banner: ${label}`}
           srcDoc="<!doctype html><html lang='pt-BR'><head></head><body></body></html>"
@@ -60,6 +63,12 @@ export function BannerPreview({ screen, banner, className }: { screen: keyof typ
           style={{ width, height: Math.max(height, slideHeight), transform: `scale(${scale})` }}
         />
         {body && createPortal(<div ref={setSlide}><BannerSlide banner={banner} preview priority /></div>, body)}
+        {hidden && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-lg bg-rose-nevoa p-3 text-center text-marrom">
+            <EyeOff className="size-6 text-muted-foreground" />
+            <p className="text-sm font-medium">Este banner não aparece no {label.toLowerCase()}</p>
+          </div>
+        )}
       </div>
     </div>
   );

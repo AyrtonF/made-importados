@@ -97,6 +97,10 @@ create table if not exists public.banners (
   ends_at timestamptz,
   created_at timestamptz not null default now()
 );
+-- Sem imagem própria, o banner usa a do outro aparelho (true) ou não aparece ali (false)
+alter table public.banners
+  add column if not exists reuse_on_desktop boolean not null default true,
+  add column if not exists reuse_on_mobile boolean not null default true;
 
 -- ---------- Configurações (linha única, id = 1) ----------
 create table if not exists public.settings (

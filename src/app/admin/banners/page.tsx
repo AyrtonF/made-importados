@@ -12,11 +12,12 @@ import { BannerImageField } from "@/components/admin/banner-image-field";
 import { BannerPreview } from "@/components/admin/banner-preview";
 import { PageHeader, Panel } from "@/components/admin/page-header";
 import { Field, fromLocalInput, toLocalInput } from "@/components/admin/product-form";
+import { bannerShowsOn } from "@/lib/banners";
 import type { Banner } from "@/lib/types";
 import { deleteImage, errorMessage, publish, sb, useLoad } from "@/lib/admin/client";
 
 type Draft = Omit<Banner, "id"> & { id?: string };
-const EMPTY: Draft = { title: "", subtitle: "", cta_label: "Ver coleção", cta_href: "/perfumes", image_desktop: null, image_mobile: null, sort_order: 0, active: true, starts_at: null, ends_at: null };
+const EMPTY: Draft = { title: "", subtitle: "", cta_label: "Ver coleção", cta_href: "/perfumes", image_desktop: null, image_mobile: null, reuse_on_desktop: false, reuse_on_mobile: false, sort_order: 0, active: true, starts_at: null, ends_at: null };
 
 export default function BannersPage() {
   const { data, loading, reload } = useLoad(async () => {
@@ -80,14 +81,16 @@ export default function BannersPage() {
           {data?.map((b, i) => (
             <Panel key={b.id} className="flex flex-col gap-4 p-3 sm:flex-row sm:items-center sm:p-4">
               <div className="aspect-[12/5] w-full shrink-0 overflow-hidden rounded-md bg-ebano sm:w-56">
-                {b.image_desktop && (
+                {(b.image_desktop ?? b.image_mobile) && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={b.image_desktop} alt="" className="h-full w-full object-cover" />
+                  <img src={b.image_desktop ?? b.image_mobile ?? ""} alt="" className="h-full w-full object-cover" />
                 )}
               </div>
               <div className="min-w-0 flex-1">
                 <p className="font-medium">{b.title || "(sem título)"}</p>
                 <p className="line-clamp-1 text-sm text-muted-foreground">{b.subtitle}</p>
+                {!bannerShowsOn(b, "mobile") && <p className="mt-1 text-xs text-dourado-escuro">Só no computador</p>}
+                {!bannerShowsOn(b, "desktop") && <p className="mt-1 text-xs text-dourado-escuro">Só no celular</p>}
               </div>
               <div className="flex items-center gap-1">
                 <Switch checked={b.active} onCheckedChange={(v) => toggleActive(b, v)} aria-label="Ativo" />
@@ -111,8 +114,8 @@ export default function BannersPage() {
               <BannerPreview screen="desktop" banner={draft} className="xl:mx-auto xl:w-full xl:max-w-[calc(var(--previa)*3.097)]" />
               <BannerPreview screen="mobile" banner={draft} className="w-60 sm:w-auto xl:row-span-3" />
               <div className="grid gap-3 sm:col-span-2 sm:grid-cols-2 xl:col-span-1">
-                <BannerImageField label="Imagem do computador" width={1920} height={800} value={draft.image_desktop} onChange={(v) => setDraft((d) => d && { ...d, image_desktop: v })} />
-                <BannerImageField label="Imagem do celular" width={1080} height={1350} value={draft.image_mobile} onChange={(v) => setDraft((d) => d && { ...d, image_mobile: v })} optional={!!draft.image_desktop} />
+                <BannerImageField label="Imagem do computador" width={1920} height={800} value={draft.image_desktop} onChange={(v) => setDraft((d) => d && { ...d, image_desktop: v })} reuse={draft.image_mobile ? { label: "Usar a do celular", checked: draft.reuse_on_desktop !== false, onChange: (v) => setDraft({ ...draft, reuse_on_desktop: v }) } : undefined} />
+                <BannerImageField label="Imagem do celular" width={1080} height={1350} value={draft.image_mobile} onChange={(v) => setDraft((d) => d && { ...d, image_mobile: v })} reuse={draft.image_desktop ? { label: "Usar a do computador", checked: draft.reuse_on_mobile !== false, onChange: (v) => setDraft({ ...draft, reuse_on_mobile: v }) } : undefined} />
               </div>
               <div className="grid content-start gap-3 sm:col-span-2 sm:grid-cols-2 lg:grid-cols-4 xl:col-span-1">
                 <Field label="Título" className="sm:col-span-2"><Input value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} /></Field>
