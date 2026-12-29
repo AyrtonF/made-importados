@@ -2,30 +2,20 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { BannerSlide, type BannerContent } from "@/components/site/banner-slide";
 import { cn } from "@/lib/utils";
+import { BannerSlide, type BannerContent } from "@/components/site/banner-slide";
 
 /** Telas simuladas. A altura importa: no celular o banner ocupa parte da altura da tela. */
 const SCREENS = {
-  desktop: { label: "Computador", width: 1440, height: 900 },
+  desktop: { label: "Computador", width: 1920, height: 950 },
   mobile: { label: "Celular", width: 390, height: 844 },
 };
 
-/** Prévia ao vivo do banner, com o mesmo componente da loja. */
-export function BannerPreview({ banner, className }: { banner: BannerContent; className?: string }) {
-  return (
-    <div className={cn("flex flex-col gap-4 sm:flex-row sm:items-start", className)}>
-      <Screen screen="desktop" banner={banner} className="w-full sm:w-auto sm:flex-[2.32]" />
-      <Screen screen="mobile" banner={banner} className="w-40 sm:w-auto sm:flex-[0.64]" />
-    </div>
-  );
-}
-
 /**
- * O iframe tem a largura real da tela simulada, então as regras responsivas da loja
- * valem dentro dele; depois ele é reduzido para caber no painel.
+ * Prévia ao vivo do banner, com o mesmo componente da loja. O iframe tem a largura real
+ * da tela simulada, então as regras responsivas valem dentro dele; depois ele é reduzido.
  */
-function Screen({ screen, banner, className }: { screen: keyof typeof SCREENS; banner: BannerContent; className?: string }) {
+export function BannerPreview({ screen, banner, className }: { screen: keyof typeof SCREENS; banner: BannerContent; className?: string }) {
   const { label, width, height } = SCREENS[screen];
   const box = useRef<HTMLDivElement>(null);
   const [body, setBody] = useState<HTMLElement | null>(null);
@@ -58,8 +48,8 @@ function Screen({ screen, banner, className }: { screen: keyof typeof SCREENS; b
   const scale = boxWidth / width;
 
   return (
-    <div className={cn("min-w-0 space-y-1.5", className)}>
-      <p className="text-xs text-muted-foreground">{label}</p>
+    <div className={cn("min-w-0", className)}>
+      <p className="mb-1.5 text-xs text-muted-foreground">{label}</p>
       <div ref={box} inert className="relative w-full overflow-hidden rounded-lg bg-ebano" style={{ aspectRatio: `${width} / ${slideHeight}` }}>
         <iframe
           title={`Prévia do banner: ${label}`}
