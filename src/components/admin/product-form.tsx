@@ -171,7 +171,7 @@ export function ProductForm({ product }: { product?: Product }) {
         <Field label="Preço promocional (R$)" hint="Deixe vazio para sem promoção">
           <Input inputMode="decimal" value={form.promo_price ?? ""} onChange={(e) => set("promo_price", num(e.target.value))} />
         </Field>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-2 xl:gap-3">
           <Field label="Promo começa">
             <Input type="datetime-local" value={toLocalInput(form.promo_starts_at)} onChange={(e) => set("promo_starts_at", fromLocalInput(e.target.value))} />
           </Field>
@@ -200,15 +200,15 @@ export function ProductForm({ product }: { product?: Product }) {
       </Panel>
 
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-white/95 backdrop-blur lg:left-[250px]">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-10">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 sm:gap-3 px-4 py-3 sm:px-6 lg:px-10">
           {product ? (
-            <ConfirmButton title="Excluir este produto?" description="Ele some da vitrine e as fotos são apagadas. Pedidos antigos continuam com o nome registrado." onConfirm={remove} variant="ghost" className="text-destructive">
+            <ConfirmButton title="Excluir este produto?" description="Ele some da vitrine e as fotos são apagadas. Pedidos antigos continuam com o nome registrado." onConfirm={remove} variant="ghost" className="text-destructive max-sm:px-2">
               <Trash2 className="size-4" /> Excluir
             </ConfirmButton>
           ) : <span />}
           <div className="flex gap-2">
-            <Button type="button" variant="outline" className="rounded-full" onClick={() => router.back()}>Cancelar</Button>
-            <Button type="submit" disabled={saving} className="rounded-full px-8">
+            <Button type="button" variant="outline" className="rounded-full max-sm:px-3" onClick={() => router.back()}>Cancelar</Button>
+            <Button type="submit" disabled={saving} className="rounded-full px-5 sm:px-8">
               {saving && <Loader2 className="size-4 animate-spin" />} Salvar
             </Button>
           </div>

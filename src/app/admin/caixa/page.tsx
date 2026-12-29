@@ -67,7 +67,7 @@ export default function CaixaPage() {
         <Panel className="p-10 text-center text-sm text-muted-foreground">Nenhuma venda concluída em {monthLabel(month)}.</Panel>
       ) : (
         <div className="grid items-start gap-6 lg:grid-cols-2">
-          <Panel className="p-4 sm:p-5">
+          <Panel className="min-w-0 p-3 min-[360px]:p-4 sm:p-5 max-[359px]:[&_td]:px-1 max-[359px]:[&_th]:px-1">
             <h2 className="mb-3 font-medium">Vendas por dia</h2>
             <Table>
               <TableHeader>
@@ -91,7 +91,7 @@ export default function CaixaPage() {
               </TableFooter>
             </Table>
           </Panel>
-          <Panel className="p-4 sm:p-5">
+          <Panel className="min-w-0 p-3 min-[360px]:p-4 sm:p-5 max-[359px]:[&_td]:px-1 max-[359px]:[&_th]:px-1">
             <h2 className="mb-3 font-medium">Mais vendidos</h2>
             <Table>
               <TableHeader>

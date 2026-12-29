@@ -110,14 +110,14 @@ export default function BannersPage() {
           {draft && (
             // Em telas largas, o celular é uma coluna alta à direita. --previa é a altura da prévia do
             // computador: encolhe em telas baixas para o formulário caber sem rolar.
-            <div className="grid gap-4 [--previa:max(9rem,min(326px,94svh-25.5rem))] sm:grid-cols-[3.1fr_0.64fr] xl:grid-cols-[minmax(0,1fr)_calc((var(--previa)+228px)*0.6414)] xl:gap-x-6">
+            <div className="grid grid-cols-1 gap-4 [--previa:max(9rem,min(326px,94svh-25.5rem))] sm:grid-cols-[3.1fr_0.64fr] xl:grid-cols-[minmax(0,1fr)_calc((var(--previa)+228px)*0.6414)] xl:gap-x-6">
               <BannerPreview screen="desktop" banner={draft} className="xl:mx-auto xl:w-full xl:max-w-[calc(var(--previa)*3.097)]" />
               <BannerPreview screen="mobile" banner={draft} className="w-60 sm:w-auto xl:row-span-3" />
-              <div className="grid gap-3 sm:col-span-2 sm:grid-cols-2 xl:col-span-1">
+              <div className="grid grid-cols-1 gap-3 sm:col-span-2 sm:grid-cols-2 xl:col-span-1">
                 <BannerImageField label="Imagem do computador" width={1920} height={800} value={draft.image_desktop} onChange={(v) => setDraft((d) => d && { ...d, image_desktop: v })} reuse={draft.image_mobile ? { label: "Usar a do celular", checked: draft.reuse_on_desktop !== false, onChange: (v) => setDraft({ ...draft, reuse_on_desktop: v }) } : undefined} />
                 <BannerImageField label="Imagem do celular" width={1080} height={1350} value={draft.image_mobile} onChange={(v) => setDraft((d) => d && { ...d, image_mobile: v })} reuse={draft.image_desktop ? { label: "Usar a do computador", checked: draft.reuse_on_mobile !== false, onChange: (v) => setDraft({ ...draft, reuse_on_mobile: v }) } : undefined} />
               </div>
-              <div className="grid content-start gap-3 sm:col-span-2 sm:grid-cols-2 lg:grid-cols-4 xl:col-span-1">
+              <div className="grid grid-cols-1 content-start gap-3 sm:col-span-2 sm:grid-cols-2 lg:grid-cols-4 xl:col-span-1">
                 <Field label="Título" className="sm:col-span-2"><Input value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} /></Field>
                 <Field label="Subtítulo" className="sm:col-span-2"><Input value={draft.subtitle} onChange={(e) => setDraft({ ...draft, subtitle: e.target.value })} /></Field>
                 <Field label="Texto do botão"><Input value={draft.cta_label ?? ""} onChange={(e) => setDraft({ ...draft, cta_label: e.target.value || null })} /></Field>

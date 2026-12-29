@@ -81,7 +81,7 @@ export default function ProdutosPage() {
                 )}
               </div>
               <div className="min-w-0 flex-1">
-                <Link href={`/admin/produtos/${p.id}`} className="line-clamp-1 font-medium hover:underline">
+                <Link href={`/admin/produtos/${p.id}`} className="line-clamp-2 font-medium hover:underline sm:line-clamp-1">
                   {p.name} {p.volume_ml ? <span className="text-muted-foreground">· {p.volume_ml}ml</span> : null}
                 </Link>
                 <div className="mt-1 flex flex-wrap items-center gap-2 text-sm">

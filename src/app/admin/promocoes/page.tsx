@@ -93,7 +93,7 @@ export default function PromocoesPage() {
               const st = promoState(p)!;
               return (
                 <div key={p.id} className="flex flex-wrap items-center gap-3 py-3 text-sm">
-                  <span className="min-w-0 flex-1 truncate font-medium">{p.name}</span>
+                  <span className="min-w-0 basis-full font-medium sm:flex-1 sm:truncate">{p.name}</span>
                   <span className="text-muted-foreground line-through">{formatBRL(p.price)}</span>
                   <span className="font-medium">{formatBRL(p.promo_price!)}</span>
                   <span className={cn("rounded-full px-2 py-0.5 text-xs", st === "ativa" ? "bg-green-100 text-green-800" : st === "agendada" ? "bg-dourado/20 text-dourado-escuro" : "bg-muted text-muted-foreground")}>
@@ -115,7 +115,7 @@ export default function PromocoesPage() {
       <Panel className="p-5 sm:p-6">
         <h2 className="font-medium">Criar promoção em lote</h2>
         <p className="mb-5 text-sm text-muted-foreground">Desconto em % sobre o preço cheio dos produtos selecionados. Substitui promoções existentes desses produtos.</p>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <div className="space-y-2"><Label>Desconto (%)</Label><Input inputMode="decimal" value={pct} onChange={(e) => setPct(e.target.value)} /></div>
           <div className="space-y-2"><Label>Começa (opcional)</Label><Input type="datetime-local" value={starts} onChange={(e) => setStarts(e.target.value)} /></div>
           <div className="space-y-2"><Label>Termina (opcional)</Label><Input type="datetime-local" value={ends} onChange={(e) => setEnds(e.target.value)} /></div>
@@ -136,9 +136,13 @@ export default function PromocoesPage() {
             return (
               <label key={p.id} className="flex cursor-pointer items-center gap-3 px-3 py-2.5 text-sm hover:bg-rose-nevoa/40">
                 <Checkbox checked={selected.has(p.id)} onCheckedChange={() => toggle(p.id)} />
-                <span className="min-w-0 flex-1 truncate">{p.name}</span>
-                <span className="text-muted-foreground">{formatBRL(p.price)}</span>
-                {selected.has(p.id) && <span className="font-medium">→ {formatBRL(promoPrice(p.price, percent))}</span>}
+                <span className="flex min-w-0 flex-1 flex-col sm:contents">
+                  <span className="min-w-0 sm:flex-1 sm:truncate">{p.name}</span>
+                  <span className="flex gap-3 sm:contents">
+                    <span className="text-muted-foreground">{formatBRL(p.price)}</span>
+                    {selected.has(p.id) && <span className="font-medium">→ {formatBRL(promoPrice(p.price, percent))}</span>}
+                  </span>
+                </span>
               </label>
             );
           })}

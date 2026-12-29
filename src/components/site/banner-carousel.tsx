@@ -46,7 +46,7 @@ function Slides({ banners, only, className }: { banners: Banner[]; only?: Banner
       <Carousel setApi={setApi} opts={{ loop: banners.length > 1 }} plugins={banners.length > 1 ? [autoplay] : []}>
         <CarouselContent className="ml-0">
           {banners.map((b, i) => (
-            <CarouselItem key={b.id} className="pl-0">
+            <CarouselItem key={b.id} className="flex pl-0">
               <BannerSlide banner={b} priority={i === 0} only={only} />
             </CarouselItem>
           ))}
