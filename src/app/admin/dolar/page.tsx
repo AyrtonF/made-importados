@@ -12,6 +12,7 @@ import { ConfirmButton } from "@/components/admin/confirm-button";
 import { PageHeader, Panel } from "@/components/admin/page-header";
 import { formatBRL, formatDate } from "@/lib/format";
 import { withSpread } from "@/lib/pricing";
+import { fetchAwesome } from "@/lib/usd-awesome";
 import type { PriceAdjustment, Product, AdminSettings, UsdRate } from "@/lib/types";
 import { buildPreview } from "@/lib/usd-preview";
 import { cn } from "@/lib/utils";
@@ -63,10 +64,23 @@ export default function DolarPage() {
 
   const refresh = async () => {
     setRefreshing(true);
-    const res = await refreshUsdRate();
+    let newRate: number;
+    try {
+      const q = await fetchAwesome();
+      const { error } = await sb().from("usd_rates").insert({ rate: q.rate, source: q.source });
+      if (error) throw error;
+      newRate = q.rate;
+    } catch {
+      // Sem a AwesomeAPI no navegador, o servidor tenta as reservas.
+      const res = await refreshUsdRate().catch(() => ({ ok: false as const, error: "Não foi possível buscar a cotação" }));
+      if (!res.ok) {
+        setRefreshing(false);
+        return toast.error(res.error);
+      }
+      newRate = res.rate;
+    }
     setRefreshing(false);
-    if (!res.ok) return toast.error(res.error);
-    toast.success(`Dólar atualizado: ${brlRate(res.rate)}`);
+    toast.success(`Dólar atualizado: ${brlRate(newRate)}`);
     resetAndReload();
   };
 

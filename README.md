@@ -65,7 +65,7 @@ No GitHub: **Settings → Secrets and variables → Actions** e crie `SITE_URL` 
 | Checkout: o servidor relê os preços no banco, grava o pedido e monta o link do WhatsApp | `src/app/actions/checkout.ts`, função `create_order` no SQL |
 | Painel | `src/app/admin` |
 | Prévia de reajuste pelo dólar | `src/lib/pricing.ts`, `src/lib/usd-preview.ts`, `src/app/admin/dolar` |
-| Cotação (AwesomeAPI, com PTAX do Banco Central de reserva) | `src/lib/usd.ts`, `src/app/api/cron/dolar` |
+| Cotação (AwesomeAPI pelo navegador do painel; na rotina diária, PTAX do Banco Central via Frankfurter como reserva) | `src/lib/usd-awesome.ts`, `src/lib/usd.ts`, `src/app/api/cron/dolar` |
 | Banco, regras de acesso e funções | `supabase/schema.sql` |
 
 **Segurança:** toda escrita no banco exige estar na tabela `admins` (RLS + funções `security definer` que checam `is_admin()`). Pedidos só entram pela função `create_order`, chamada pelo servidor da loja com a `SUPABASE_SERVICE_ROLE_KEY`; ela ignora o preço enviado pelo navegador e aceita até 10 pedidos por hora da mesma conexão. Repasse, spread e dólar de referência só a administradora lê.
